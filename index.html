@@ -203,6 +203,7 @@ body.mobile #interact{bottom:max(14px,env(safe-area-inset-bottom));font-size:12p
 body.mobile #evbar{top:max(64px,calc(env(safe-area-inset-top) + 64px))!important;font-size:12px;padding:4px 10px}
 body.mobile #banner h2{font-size:20px}body.mobile #banner p{font-size:12px}
 body.mobile #sclabel{display:none!important}
+#banner,#banner *{pointer-events:none!important}
 body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'🪙';font-size:12px}body.mobile #top{flex-wrap:nowrap;white-space:nowrap}
 @media (max-height:420px){body.mobile #mbtns{grid-template-columns:repeat(3,44px)}body.mobile #mbtns button{width:44px;height:44px}body.mobile #joy{width:100px;height:100px}body.mobile #chat{bottom:116px;max-height:28vh}}
 </style>
@@ -274,7 +275,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
   <div class="chip">День <b id="dayv">1</b> <b id="clockv" style="font-size:15px">6:00 AM</b> <span class="risk" id="riskv">—</span></div>
   <div class="chip" id="stagev">Прогноз</div>
   <div class="chip" id="btnrow"><button id="bG">Гараж</button><button id="bP">Прогноз</button><button id="bM">Меню</button><button id="bA" class="hide">Админ</button><button id="bV" title="Голосовой чат (V)">🎤 Выкл</button><button id="bMus" title="Музыка (N)">🎵 Вкл</button></div>
-  <div class="chip" id="players"></div>
+  <div class="chip" id="players" title="Игроки: нажми, чтобы телепортироваться к другу" style="cursor:pointer;pointer-events:auto"></div>
 </div>
 <div class="hud hide" id="mapwrap"><canvas id="map" width="400" height="400"></canvas><div id="maplbl">Радар: нет</div></div>
 <div class="hud" id="toasts"></div>
@@ -293,7 +294,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 <div id="bigrad" class="hide"><canvas id="bigmap" width="1000" height="1000"></canvas><div class="row"><button id="rsMy" class="acc">📡 Мой радар</button><button id="rsCity">🏙 Городской KQUI</button><span id="bigl" style="color:var(--dim)"></span><button data-z="1200">Близко</button><button data-z="2400">Средне</button><button data-z="6600">Вся карта</button><button class="acc" id="bigclose">Закрыть (M)</button></div></div>
 <div id="rotate"><div>📱↻<br>Поверни телефон горизонтально</div></div>
 <div id="mob"><div id="joy"><div id="knob"></div></div>
-<div id="mtop"><button data-k="Escape" aria-label="Меню" class="ess">☰</button><button data-k="KeyM" aria-label="Радар" class="ess">📡</button><button data-k="Enter" aria-label="Чат" class="ess">💬</button><button id="mMore" aria-label="Ещё кнопки" class="ess">⋯</button><button data-k="KeyT" aria-label="Телефон">📱</button><button id="mFS2" aria-label="Весь экран">⛶</button><button data-k="KeyV" aria-label="Голос" id="mV">🎤</button><button data-k="KeyN" aria-label="Музыка">🎵</button><button data-k="ControlLeft" aria-label="Режим камеры">🎥</button><button data-k="KeyG" aria-label="Гараж">🏠</button><button data-k="KeyP" aria-label="Прогноз">📋</button></div>
+<div id="mtop"><button data-k="Escape" aria-label="Меню" class="ess">☰</button><button data-k="KeyM" aria-label="Радар" class="ess">📡</button><button data-k="Enter" aria-label="Чат" class="ess">💬</button><button id="mMore" aria-label="Ещё кнопки" class="ess">⋯</button><button data-k="KeyT" aria-label="Телефон">📱</button><button id="mFS2" aria-label="Весь экран">⛶</button><button id="mPl" aria-label="Игроки">👥</button><button data-k="KeyV" aria-label="Голос" id="mV">🎤</button><button data-k="KeyN" aria-label="Музыка">🎵</button><button data-k="ControlLeft" aria-label="Режим камеры">🎥</button><button data-k="KeyG" aria-label="Гараж">🏠</button><button data-k="KeyP" aria-label="Прогноз">📋</button></div>
 <div id="mbtns"></div></div>
 <div id="touch"><div><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div><button data-k="KeyQ">Q</button><button data-k="KeyL">L</button><button data-k="KeyE">E</button><button data-k="KeyF">F</button><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button></div></div>
 
@@ -1439,7 +1440,7 @@ function upsertOther(id,s){
   if(!s||typeof s!=='object'||id===net.myId)return;
   if(net.names.has(id))s.n=net.names.get(id);
   let o=others.get(id);
-  if(!o){o={id,x:num(s.x),z:num(s.z),h:num(s.h),y:0,steer:0,mesh:null,key:'',pm:[],seen:performance.now(),n:String(s.n||'Игрок').slice(0,16),fx:num(s.fx),fz:num(s.fz),fh:0,walkT:0,slot:null};others.set(id,o);sysChat(o.n+' зашёл в игру')}
+  if(!o){o={id,x:num(s.x),z:num(s.z),h:num(s.h),y:0,steer:0,mesh:null,key:'',pm:[],seen:performance.now(),n:String(s.n||'Игрок').slice(0,16),fx:num(s.fx),fz:num(s.fz),fh:0,walkT:0,slot:null};others.set(id,o);setTimeout(()=>{if(started&&others.has(id)&&otherDist(o)>300)sysChat(o.n+' далеко ('+fmtDist(otherDist(o))+'). Открой список игроков'+(MOB?' (⋯ → 👥)':' (нажми на него слева вверху)')+' и нажми «К нему»')},5000);sysChat(o.n+' зашёл в игру')}
   o.raw=s;o.seen=performance.now();o.tx=num(s.x);o.tz=num(s.z);o.th=num(s.h);o.ty=num(s.y);o.dep=!!s.d;o.ro=s.ro!==0;o.L=!!s.L;o.tst=num(s.st);o.sp=num(s.sp);
   o.n=net.names.get(id)||String(s.n||'Игрок').slice(0,16);o.c=safeCol(s.c);o.vc=!!s.vc;o.inside=!!s.in;o.lk=typeof s.lk==='string'?s.lk.slice(0,8):'';o.ks=SKINS_CAR[s.ks]?s.ks:'';o.ad=!!s.ad;
   if(Array.isArray(s.hb)){let ch=false;for(const i of s.hb){const h=HOUSES[i|0];if(h&&(!h.dead||h.rb>0)){h.dead=true;h.rb=0;h.deadAt=performance.now();ch=true}}if(ch)placeWorld()}o.b=CARDEF[s.b]?s.b:'sedan';o.v=VEH.find(v=>v.id===s.v)?s.v:'sedan';o.rad=RAD[s.rd]?s.rd:null;
@@ -1712,11 +1713,20 @@ function renderAdmin(){
     else if(a.startsWith('ty:'))adm('type',a.slice(3));else if(a.startsWith('tm:'))adm('time',a.slice(3));
     else{const k=a[0],id=a.slice(2);if(k==='u'){adm('unban',id);return}if(k==='x'){helpQ=helpQ.filter(q=>q.id!==id);refreshAdminBtn();renderAdmin();return}if(k==='h'){helpQ=helpQ.filter(q=>q.id!==id);refreshAdminBtn();const o=others.get(id);if(o)adm('tp',o.n);else toast('Игрок уже вышел');return}const o=others.get(id);if(!o)return;if(k==='G'){const inp=[...document.querySelectorAll('[data-amt]')].find(x=>x.dataset.amt===id);const n=Math.round(+(inp&&inp.value)||0);if(n<=0){toast('Впиши сумму');return}adm('give',o,n);toast('Выдано '+fmt(n)+' игроку '+o.n,'money');return}if(k==='R'){adm('rst',o);return}if(k==='A'){adm(W.admN.includes(String(o.n).toLowerCase())?'rmadm':'mkadm',o);return}if(k==='g')adm('give',o,1000000);if(k==='k')adm('kick',o);if(k==='b')adm('ban',o);if(k==='t')adm('tp',o.n)}});
 }
+let ftpAt=0;
+function otherDist(o){if(!o)return 0;const x=o.fo?o.fx:o.x,z=o.fo?o.fz:o.z;return Math.hypot(x-(me.foot?me.fx:me.x),z-(me.foot?me.fz:me.z))}
+function fmtDist(d){return d>=1000?(d/1000).toFixed(1)+' км':Math.round(d)+' м'}
+function friendTp(o){if(!o)return false;if(o.inside){toast(o.n+' сейчас в здании или гараже. Попробуй чуть позже');return false}const left=Math.ceil((ftpAt-Date.now())/1000);if(left>0&&!isAdmin()){toast('Телепорт к другу будет доступен через '+left+' с');return false}
+  if(me.wrecked>0){toast('Сначала дождись эвакуатора');return false}
+  if(me.inside)exitInside(true);me.inside=null;placing=null;
+  const tx=clamp((o.fo?o.fx:o.x)+5,-HALF+5,HALF-5),tz=clamp((o.fo?o.fz:o.z)+5,-HALF+5,HALF-5);
+  if(me.foot){me.fx=tx;me.fz=tz}else{me.x=tx;me.z=tz;me.sp=0;me.dep=false;me.y=0;me.vy=0}ftpAt=Date.now()+45000;toast('Ты рядом с '+o.n+'!');return true}
 function renderServer(){
-  const pl=[[S.name||'Ты',S.color,'ты'+(isAdmin()?', админ':''),me.slot],...[...others.values()].map(o=>[o.n,o.c,'',o.slot])];
+  const pl=[[S.name||'Ты',S.color,'ты'+(isAdmin()?', админ':''),me.slot],...[...others.values()].map(o=>[o.n,o.c,'',o.slot,o.id])];
   $('srvbody').innerHTML=(net.mode==='solo'?`<p>Ты играешь один. Чтобы играть с друзьями, выйди в главное меню и создай сервер.</p>`:
    `<p style="color:var(--dim)">Код сервера, скинь его друзьям:</p><div class="code">${esc(net.code)}</div><div class="row"><button id="copy2">Скопировать код</button><button class="red" id="leaveS">Выйти с сервера</button></div>`)+
-   `<h3 style="margin:16px 0 6px">Игроки (${pl.length}/${MAXP})</h3><div class="plist">${pl.map(([n,c,x,s])=>`<div><i style="width:10px;height:10px;border-radius:50%;background:${safeCol(c)}"></i><b>${esc(n)}</b><span style="color:var(--dim)">${s!=null?'база '+(s+1):''} ${x}</span></div>`).join('')}</div>`;
+   `<h3 style="margin:16px 0 6px">Игроки (${pl.length}/${MAXP})</h3><div class="plist">${pl.map(([n,c,x,s,id])=>`<div><i style="width:10px;height:10px;border-radius:50%;background:${safeCol(c)}"></i><b>${esc(n)}</b><span style="color:var(--dim)">${s!=null?'база '+(s+1):''} ${x}${id?' · '+fmtDist(otherDist(others.get(id))):''}</span>${id?`<button class="acc" data-ftp="${esc(id)}">🚗 К нему</button>`:''}</div>`).join('')}</div>`;
+  $('srvbody').querySelectorAll('[data-ftp]').forEach(b=>b.onclick=()=>{const o=others.get(b.dataset.ftp);if(o&&friendTp(o))$('server').classList.remove('open')});
   const cp=$('copy2');if(cp)cp.onclick=()=>copyText(net.code);const lv=$('leaveS');if(lv)lv.onclick=()=>{net.leave('Ты вышел с сервера');$('server').classList.remove('open')};
 }
 function copyText(t){try{navigator.clipboard.writeText(t).then(()=>toast('Код скопирован'),()=>toast('Код: '+t))}catch(e){toast('Код: '+t)}}
@@ -2244,6 +2254,7 @@ function updateOthers(dt){
     o.person.visible=o.fo&&!o.inside;o.tag.visible=!o.inside;
     if(o.fo){o.fx+=(o.tfx-o.fx)*k;o.fz+=(o.tfz-o.fz)*k;let d2=o.tfh-o.fh;d2=Math.atan2(Math.sin(d2),Math.cos(d2));o.fh+=d2*k;o.walkT+=o.wk?dt*8:0;updatePerson(o.person,o.fx,o.tfy,o.fz,o.fh,o.wk,o.walkT,o.it);o.tag.position.set(o.fx,o.tfy+2.6,o.fz)}
     else o.tag.position.set(o.x,o.y+6,o.z);
+    {const dd=otherDist(o);const sc=clamp(dd*.035,1,60);o.tag.scale.set(10*sc,2.5*sc,1);o.tag.material.fog=false;const dk=dd>150?Math.round(dd/50):0;if(o.tagD!==dk){o.tagD=dk;const t=nameTag(o.n+(dk?' · '+fmtDist(dk*50):''),o.c);o.tag.material.map.dispose();o.tag.material.map=t.material.map;o.tag.material.needsUpdate=true}}
     while(o.pm.length>o.probes.length)scene.remove(o.pm.pop());
     o.probes.forEach((q,i)=>{if(!o.pm[i]){o.pm[i]=probeMesh(['lite','heavy','rocket'].includes(q[2])?q[2]:'lite',o.c);scene.add(o.pm[i])}o.pm[i].position.set(num(q[0]),0,num(q[1]))});
   }
@@ -2297,7 +2308,8 @@ function drawMap(canvas,span,src){const city=src==='city';
   if(seeT){const [x,y]=P(t.x,t.z);mg.fillStyle=EFC[t.ef||0];mg.beginPath();mg.arc(x,y,Math.max(7,t.r*sc),0,7);mg.fill();mg.strokeStyle='#fff';mg.lineWidth=2;mg.stroke();
     if(me.stats.radar==='rx'&&s){mg.setLineDash([8,8]);mg.strokeStyle='#ff9ae9';mg.beginPath();mg.moveTo(x,y);const [x2,y2]=P(t.x+s.vx*40,t.z+s.vz*40);mg.lineTo(x2,y2);mg.stroke();mg.setLineDash([])}}
   me.probes.forEach(p=>{const [x,y]=P(p.x,p.z);mg.fillStyle='#ffd166';mg.fillRect(x-4,y-4,8,8)});
-  for(const o of others.values()){const [x,y]=P(o.fo?o.fx:o.x,o.fo?o.fz:o.z);mg.fillStyle=o.c;mg.beginPath();mg.arc(x,y,7,0,7);mg.fill()}
+  for(const o of others.values()){let [x,y]=P(o.fo?o.fx:o.x,o.fo?o.fz:o.z);const out=x<10||y<10||x>Wd-10||y>Wd-10;x=clamp(x,10,Wd-10);y=clamp(y,10,Wd-10);mg.fillStyle=o.c;mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.arc(x,y,out?9:8,0,7);mg.fill();mg.stroke();
+    if(Wd>=300){mg.font='bold 22px Rubik,sans-serif';mg.textAlign=x>Wd*.7?'right':'left';const tx=x+(x>Wd*.7?-14:14);mg.lineWidth=4;mg.strokeStyle='rgba(0,0,0,.75)';const lb=o.n+(out?' '+fmtDist(otherDist(o)):'');mg.strokeText(lb,tx,y+7);mg.fillStyle='#fff';mg.fillText(lb,tx,y+7)}}
   if(me.foot){const [cx2,cy2]=P(me.x,me.z);mg.strokeStyle='#fff';mg.lineWidth=2;mg.strokeRect(cx2-5,cy2-5,10,10)}
   const [x,y]=P(px,pz);mg.save();mg.translate(x,y);mg.rotate(Math.PI-(me.foot?me.fh:me.h));mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-12);mg.lineTo(8,9);mg.lineTo(-8,9);mg.fill();mg.restore();
   return seeT;
@@ -2633,6 +2645,8 @@ function bindMobBtn(b){const k=b.dataset.k;
   const rel=e=>{if(HOLD.has(k)){keys[k]=false;b.classList.remove('on')}};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel);b.addEventListener('pointerleave',rel)}
 document.querySelectorAll('#mtop button[data-k]').forEach(bindMobBtn);
 $('mMore').addEventListener('pointerdown',e=>{e.preventDefault();vib(10);$('mtop').classList.toggle('more')});
+$('mPl').addEventListener('pointerdown',e=>{e.preventDefault();$('mtop').classList.remove('more');openModal('server')});
+$('players').onclick=()=>{if(started)openModal('server')};
 $('mFS2').addEventListener('pointerdown',e=>{e.preventDefault();$('mtop').classList.remove('more');toggleFS()});
 $('mtop').addEventListener('pointerup',e=>{const b=e.target.closest('button[data-k]');if(b)setTimeout(()=>$('mtop').classList.remove('more'),150)});
 let mbMore=false;
