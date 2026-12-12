@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d1515">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Торнадо 3D"><meta name="theme-color" content="#0d1515">
 <title>Охотники за Торнадо 3D</title>
 <meta name="claude:search" content="Охотники за Торнадо 3D: 3D-игра про охоту за торнадо в браузере, по сети с друзьями по коду сервера, до 10 игроков со своими базами. Игрок ездит на перехватчиках и радарных машинах, выходит пешком, фотографирует и снимает торнадо, смотрит трансляции друзей в телефоне, ставит зонды и зарабатывает монеты. Есть прогноз погоды с CAPE и риском, гараж, улучшения и админ-команды. Жанр: storm chasing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -174,6 +174,37 @@ body.mobile #phone{height:calc(100% - 20px);bottom:10px;right:10px}
 .don .card{align-items:flex-start}
 @media(max-width:640px){#map{width:120px;height:120px}#top{max-width:calc(100% - 150px)}.gauge{min-width:88px;padding:6px 10px}.gauge b{font-size:20px}#chat{bottom:200px}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}}
+
+/* v7.4 compact phone HUD */
+body.mobile #top{top:max(4px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));max-width:calc(100% - 300px);gap:3px}
+body.mobile .chip{padding:2px 7px;font-size:11px;border-radius:8px;min-height:0}
+body.mobile .chip b{font-size:12px}body.mobile #clockv{font-size:12px!important}
+body.mobile #cpc{display:none}body.mobile .risk{font-size:10px;padding:1px 5px}
+body.mobile #btnrow{padding:0;background:none;border:0}body.mobile #btnrow button{min-height:24px;padding:2px 8px;font-size:11px}
+body.mobile #mapwrap{padding:3px}body.mobile #map{width:92px;height:92px}
+body.mobile #bottom{left:max(6px,env(safe-area-inset-left));right:auto;top:max(34px,calc(env(safe-area-inset-top) + 34px));bottom:auto;transform:none;gap:3px;flex-wrap:nowrap}
+body.mobile .gauge{min-width:0;padding:2px 6px;border-radius:8px;font-size:10px;line-height:1.15}
+body.mobile .gauge small{font-size:9px;display:block}body.mobile .gauge b{font-size:13px}body.mobile .gauge .bar{height:3px;margin-top:2px}
+body.mobile #mtop{top:max(4px,env(safe-area-inset-top));bottom:auto;right:calc(max(6px,env(safe-area-inset-right)) + 104px);gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:166px}
+body.mobile #mtop button{width:38px;height:38px;font-size:17px}
+body.mobile #mtop:not(.more) button:not(.ess){display:none}
+body.mobile #mtop.more{background:rgba(10,20,18,.7);border-radius:14px;padding:4px}
+body.mobile #joy{width:112px;height:112px;bottom:max(12px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left))}
+body.mobile #knob{width:46px;height:46px;margin:-23px}
+body.mobile #mbtns{right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));grid-template-columns:repeat(3,48px);gap:6px}
+body.mobile #mbtns button{width:48px;height:48px;font-size:10px}
+body.mobile #mbtns:not(.more) button.xtra{display:none}
+body.mobile #mbtns button.mm{background:rgba(60,70,68,.85);font-size:18px}
+body.mobile #chat{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 122px);left:max(8px,env(safe-area-inset-left));width:min(260px,36vw);font-size:11px;max-height:34vh;overflow:hidden}
+body.mobile #log div{padding:2px 6px;margin-top:2px}
+body.mobile #toasts{top:max(46px,calc(env(safe-area-inset-top) + 46px));right:calc(max(6px,env(safe-area-inset-right)) + 104px);left:auto;transform:none;width:auto;max-width:38vw;align-items:flex-end}
+body.mobile .toast{font-size:11px;padding:3px 8px;margin:0 0 3px}
+body.mobile #interact{bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;padding:5px 10px;max-width:38vw}
+body.mobile #evbar{top:max(64px,calc(env(safe-area-inset-top) + 64px))!important;font-size:12px;padding:4px 10px}
+body.mobile #banner h2{font-size:20px}body.mobile #banner p{font-size:12px}
+body.mobile #sclabel{display:none!important}
+body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'🪙';font-size:12px}body.mobile #top{flex-wrap:nowrap;white-space:nowrap}
+@media (max-height:420px){body.mobile #mbtns{grid-template-columns:repeat(3,44px)}body.mobile #mbtns button{width:44px;height:44px}body.mobile #joy{width:100px;height:100px}body.mobile #chat{bottom:116px;max-height:28vh}}
 </style>
 </head>
 <body>
@@ -239,7 +270,7 @@ body.mobile #phone{height:calc(100% - 20px);bottom:10px;right:10px}
 
 <div class="hud hide" id="top">
   <div class="chip" id="codechip">Одиночная игра</div>
-  <div class="chip" id="coins">Монеты <b id="coinv">5 000</b></div>
+  <div class="chip" id="coins"><span class="lbl">Монеты</span> <b id="coinv">5 000</b></div>
   <div class="chip">День <b id="dayv">1</b> <b id="clockv" style="font-size:15px">6:00 AM</b> <span class="risk" id="riskv">—</span></div>
   <div class="chip" id="stagev">Прогноз</div>
   <div class="chip" id="btnrow"><button id="bG">Гараж</button><button id="bP">Прогноз</button><button id="bM">Меню</button><button id="bA" class="hide">Админ</button><button id="bV" title="Голосовой чат (V)">🎤 Выкл</button><button id="bMus" title="Музыка (N)">🎵 Вкл</button></div>
@@ -262,7 +293,7 @@ body.mobile #phone{height:calc(100% - 20px);bottom:10px;right:10px}
 <div id="bigrad" class="hide"><canvas id="bigmap" width="1000" height="1000"></canvas><div class="row"><button id="rsMy" class="acc">📡 Мой радар</button><button id="rsCity">🏙 Городской KQUI</button><span id="bigl" style="color:var(--dim)"></span><button data-z="1200">Близко</button><button data-z="2400">Средне</button><button data-z="6600">Вся карта</button><button class="acc" id="bigclose">Закрыть (M)</button></div></div>
 <div id="rotate"><div>📱↻<br>Поверни телефон горизонтально</div></div>
 <div id="mob"><div id="joy"><div id="knob"></div></div>
-<div id="mtop"><button data-k="Escape" aria-label="Меню">☰</button><button data-k="KeyT" aria-label="Телефон">📱</button><button data-k="Enter" aria-label="Чат">💬</button><button data-k="KeyM" aria-label="Радар">📡</button><button data-k="KeyV" aria-label="Голос" id="mV">🎤</button><button data-k="KeyN" aria-label="Музыка">🎵</button><button data-k="ControlLeft" aria-label="Режим камеры">🎥</button><button data-k="KeyG" aria-label="Гараж">🏠</button><button data-k="KeyP" aria-label="Прогноз">📋</button></div>
+<div id="mtop"><button data-k="Escape" aria-label="Меню" class="ess">☰</button><button data-k="KeyM" aria-label="Радар" class="ess">📡</button><button data-k="Enter" aria-label="Чат" class="ess">💬</button><button id="mMore" aria-label="Ещё кнопки" class="ess">⋯</button><button data-k="KeyT" aria-label="Телефон">📱</button><button id="mFS2" aria-label="Весь экран">⛶</button><button data-k="KeyV" aria-label="Голос" id="mV">🎤</button><button data-k="KeyN" aria-label="Музыка">🎵</button><button data-k="ControlLeft" aria-label="Режим камеры">🎥</button><button data-k="KeyG" aria-label="Гараж">🏠</button><button data-k="KeyP" aria-label="Прогноз">📋</button></div>
 <div id="mbtns"></div></div>
 <div id="touch"><div><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div><button data-k="KeyQ">Q</button><button data-k="KeyL">L</button><button data-k="KeyE">E</button><button data-k="KeyF">F</button><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button></div></div>
 
@@ -365,7 +396,8 @@ function save(){ACC.at=Date.now();try{cloudPush()}catch(e){}try{if(ACC.cur&&ACC.
 function cyrb(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 const pwHash=pw=>cyrb('shtorm:'+pw,7)+cyrb(pw+':rubezh',13);
 const ADMIN_NICK='storm_official',ADMIN_PH='1cv73q41qiv1fd6o1f72rh';
-const amOwner=()=>ACC.cur===ADMIN_NICK&&!!ACC.users[ACC.cur]&&ACC.users[ACC.cur].ph===ADMIN_PH;
+const amOwner=()=>{const u=ACC.cur===ADMIN_NICK&&ACC.users[ACC.cur];if(!u)return false;if(u.nph&&u.nph===ADMIN_PH&&u.ph!==ADMIN_PH){u.ph=ADMIN_PH;delete u.nph;try{localStorage.setItem(ACK,JSON.stringify(ACC))}catch(e){}}return u.ph===ADMIN_PH};
+let npwShow='';
 const myPH=()=>ACC.cur&&ACC.users[ACC.cur]?ACC.users[ACC.cur].ph:'';
 const nickOk=n=>/^[\p{L}\p{N}_\-. ]{3,16}$/u.test(n)&&n.trim()===n;
 let nrgT=0;
@@ -975,7 +1007,7 @@ function audioStep(){if(!AC||!eng)return;const sp=me.foot?0:Math.abs(me.sp);eng.
   const w=me.wind||0;windG.gain.setTargetAtTime(Math.min(.95,w/280)+(W.storm&&me.stormD<1400?.06:0),AC.currentTime,.3);windF.frequency.setTargetAtTime(250+w*3,AC.currentTime,.3)}
 
 // ================== game state ==================
-const W={clock:360,forceTy:'',day:{n:1,seed:12345,st:'fc',tt:12,fc:null},storm:null,tor:null,forceEF:-1,ban:[],banN:[],kick:[],gifts:[],slots:{},ann:null,xt:[],warn:0};
+const W={clock:360,forceTy:'',day:{n:1,seed:1+Math.floor(Math.random()*2e9),st:'fc',tt:12,fc:null},storm:null,tor:null,forceEF:-1,ban:[],banN:[],kick:[],gifts:[],slots:{},ann:null,xt:[],warn:0};
 function makeForecast(seed,force){for(let k=0;k<800;k++){const f=fcOnce(seed+k*977);if(force==null||f.ri===force){if(force!=null)f.bust=false;return f}}return fcOnce(seed)}
 function fcOnce(seed){
   const r=rng(seed);const cape=Math.round(500+r()*5500),shear=Math.round(15+r()*60),srh=Math.round(60+r()*520),temp=Math.round(22+r()*14),dew=Math.round(11+r()*13),lcl=Math.round(550+r()*1500);
@@ -1105,12 +1137,12 @@ function openModal(id){document.querySelectorAll('.modal.open').forEach(m=>m.cla
 function toggleMute(){S.mute=!S.mute;save();if(master)master.gain.value=S.mute?0:.6;toast(S.mute?'Звук выключен':'Звук включён');$('muteBtn').textContent='Звук: '+(S.mute?'выкл.':'вкл.')}
 
 // ================== UI helpers ==================
-function toast(t,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),3800);while($('toasts').children.length>5)$('toasts').lastChild.remove()}
+function toast(t,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),3800);while($('toasts').children.length>(MOB?2:5))$('toasts').lastChild.remove()}
 let bannerT=0;function banner(h,p=''){$('banner').innerHTML='<h2></h2><p></p>';$('banner').firstChild.textContent=h;$('banner').lastChild.textContent=p;bannerT=4}
 function addCoins(n,why){if(n>0&&why&&why!=='админ'&&why!=='денежный дождь'&&why!=='осколок метеорита'){if(evOn('x2'))n*=2;else if(evOn('night')&&/фото|сним|съём/i.test(why))n*=2}S.coins+=n;save();if(why)toast('+'+fmt(n)+' · '+why,'money')}
 function sysChat(t){const d=document.createElement('div');d.className='sys';d.textContent=t;$('log').append(d);trimLog(d)}
 function addChat(n,t,c){const d=document.createElement('div');const b=document.createElement('b');b.textContent=n+': ';b.style.color=safeCol(c);d.append(b,document.createTextNode(t));$('log').append(d);trimLog(d)}
-function trimLog(d){while($('log').children.length>8)$('log').firstChild.remove();setTimeout(()=>d.remove(),45000)}
+function trimLog(d){const mx=MOB?3:8;while($('log').children.length>mx)$('log').firstChild.remove();setTimeout(()=>d.remove(),MOB?12000:45000)}
 function renderProbeSel(){$('probesel').innerHTML=PRB.map((p,i)=>`<button data-p="${p.id}" class="${me.probeSel===p.id?'on':''}">${i+1}. ${p.name.split(' ')[0]} ×${S.probes[p.id]||0}</button>`).join('');
   $('probesel').querySelectorAll('button').forEach(b=>b.onclick=()=>{me.probeSel=b.dataset.p;renderProbeSel()})}
 renderProbeSel();
@@ -1488,8 +1520,7 @@ function hostHello(conn,m){const id=conn.peer;const n=String(m.n||'').slice(0,16
   if(net.sv&&net.sv.priv&&String(m.sp||'')!==net.sv.pwh)return deny('spw');
   const taken=k===String(S.name).toLowerCase()||[...net.names.values()].some(x=>x.toLowerCase()===k);if(taken)return deny('taken');
   if(k===ADMIN_NICK&&ph!==ADMIN_PH)return deny('pw');
-  const reg=regGet();if(reg[k]&&reg[k]!==ph)return deny('pw');
-  regSet(n,ph);net.pend.delete(id);net.conns.set(id,conn);net.names.set(id,n);if(k===ADMIN_NICK)net.admins.add(id);try{conn.send({t:'ok'})}catch(e){}}
+  if(k!==ADMIN_NICK){const reg=regGet();if(reg[k]&&reg[k]!==ph)return deny('pw');regSet(n,ph)}net.pend.delete(id);net.conns.set(id,conn);net.names.set(id,n);if(k===ADMIN_NICK)net.admins.add(id);try{conn.send({t:'ok'})}catch(e){}}
 const HELPRX=/^\s*[\/!]?(help|хелп|помощь|помогите|sos|сос)\b/i;
 let helpQ=[];
 const BOTN='🤖 Штормик',BOTC='#7fd1ff';
@@ -1639,6 +1670,9 @@ function renderAdmin(){
      <div class="row">Торнадо: <input id="evN" type="number" min="2" max="12" value="10" style="width:70px">${lobbyRm?`<button data-a="evAll" class="${S.evAll!==false?'acc':''}">На всех серверах: ${S.evAll!==false?'да':'нет'}</button>`:''}</div>
      <div class="row" style="flex-wrap:wrap">${Object.entries(EVS).map(([k,v])=>`<button data-a="E:${k}" ${evOn(k)?'class="acc"':''}>${v.e} ${v.n}</button>`).join('')}</div></div>
    <div class="card"><h3>Запросы help</h3><p>Когда игрок пишет help, тебе приходит уведомление. Штормик всё равно ответит игроку.</p><button data-a="helpTog" class="${S.helpOn===false?'':'acc'}">Уведомления: ${S.helpOn===false?'выкл':'вкл'}</button></div>
+   <div class="card" style="grid-column:1/-1;border-color:#ffd166"><h3>🔑 Новый пароль админа</h3><p>Введи длинный пароль два раза (лучше 4–5 слов, минимум 12 символов). Игра покажет код. Пришли Claude только код, сам пароль никому не пиши. Пока не выйдет обновление, вход работает по старому паролю, после обновления только по новому.</p>
+     <div class="row" style="flex-wrap:wrap"><input id="npw1" type="password" maxlength="80" placeholder="Новый пароль" autocomplete="new-password" style="flex:1;min-width:180px"><input id="npw2" type="password" maxlength="80" placeholder="Ещё раз" autocomplete="new-password" style="flex:1;min-width:180px"><button class="acc" data-a="npw">Получить код</button></div>
+     ${npwShow?`<div class="row" style="flex-wrap:wrap;align-items:center"><span>Код для Claude:</span><b id="npwCode" style="font-family:monospace;font-size:18px;user-select:all;background:#0006;padding:6px 10px;border-radius:8px">${esc(npwShow)}</b><button data-a="npwCopy">Копировать код</button></div>`:''}</div>
    <div class="card"><h3>Объявление всем</h3><input id="annT" maxlength="100" placeholder="Текст"><button data-a="ann">Показать всем</button></div>
   </div>
   ${helpQ.length?`<h3 style="margin:16px 0 6px;color:#ff8f8f">Просят помощь</h3><div class="plist">${helpQ.map(q=>`<div><b>${esc(q.n)}</b><span style="color:var(--dim)">${esc(q.t)} · ${Math.max(1,Math.round((Date.now()-q.at)/60000))} мин назад</span><button data-a="h:${esc(q.id)}">К нему</button><button data-a="x:${esc(q.id)}">Готово</button></div>`).join('')}</div>`:''}
@@ -1651,6 +1685,8 @@ function renderAdmin(){
     if(a==='give1m')adm('give',1000000);else if(a==='give100k')adm('give',100000);else if(a==='giveX')adm('give',+$('admAmt').value||0);
     else if(['heal','unlock','day','tp','fly','god','stop','del'].includes(a))adm(a);else if(a==='event')adm('event',10);else if(a==='wxGo'){const o={};['fog','cl','cape','temp','hum'].forEach(k=>{const v=$('wx_'+k).value;if(v!=='')o[k]=+v});adm('wx',JSON.stringify(o))}else if(a==='wxFog')adm('wx',JSON.stringify({fog:90,cl:60,hum:100}));else if(a==='wxSun')adm('wx',JSON.stringify({fog:0,cl:0}));else if(a==='wxAuto')adm('wx',JSON.stringify({fog:-1,cl:-1}));else if(a==='rstMe'){adm('reset');renderAdmin()}else if(a==='evAll'){S.evAll=S.evAll===false;save();renderAdmin()}else if(a.startsWith('E:')){const k=a.slice(2);adm('ev',k,k==='outbreak'?(+$('evN').value||10):k==='bolt'?50:undefined)}else if(a==='tpb')adm('tp','base');else if(a==='spd')adm('speed',me.speedMul>=5?1:me.speedMul+1);
     else if(a==='ann')adm('ann',$('annT').value);
+    else if(a==='npw'){const p1=$('npw1').value,p2=$('npw2').value;if(p1.length<12){toast('Пароль слишком короткий: минимум 12 символов');return}if(p1!==p2){toast('Пароли не совпадают');return}const u=ACC.users[ACC.cur];if(!u||!amOwner())return;npwShow=pwHash(p1);u.nph=npwShow;$('npw1').value=$('npw2').value='';save();renderAdmin();toast('Код готов. Пришли его Claude')}
+    else if(a==='npwCopy'){const t=npwShow;try{navigator.clipboard.writeText(t).then(()=>toast('Код скопирован'),()=>toast('Код: '+t))}catch(e){toast('Код: '+t)}}
     else if(a==='helpTog'){S.helpOn=S.helpOn===false;save();toast('Уведомления help: '+(S.helpOn?'вкл':'выкл'));renderAdmin()}
     else if(a.startsWith('tor'))adm('tornado',a.slice(3));else if(a.startsWith('risk'))adm('risk',a.slice(4));
     else if(a.startsWith('ty:'))adm('type',a.slice(3));else if(a.startsWith('tm:'))adm('time',a.slice(3));
@@ -2283,7 +2319,7 @@ function renderAcct(){
   ['mSolo','mHost','mJoin'].forEach(id=>$(id).disabled=!u);
   if(!u){el.innerHTML=`<b>Аккаунт</b><p>Придумай ник и пароль один раз. Они запомнятся${inClaude?' в твоём аккаунте Claude, на всех устройствах':' на этом устройстве'}. На сервере никто другой не сможет зайти под твоим ником.</p>
     <div class="row"><input id="anick" maxlength="16" placeholder="Ник (3–16 символов)" autocomplete="username"><input id="col" type="color" value="${esc(S.color)}" style="width:56px;padding:4px;height:44px;flex:0 0 auto" aria-label="Цвет"></div>
-    <div class="row" style="margin-top:6px"><div class="pwrap"><input id="apw" type="password" maxlength="32" placeholder="Пароль (минимум 4)" autocomplete="current-password"><button type="button" id="peye" aria-label="Показать пароль" title="Показать пароль">👁</button></div></div>
+    <div class="row" style="margin-top:6px"><div class="pwrap"><input id="apw" type="password" maxlength="80" placeholder="Пароль (минимум 4)" autocomplete="current-password"><button type="button" id="peye" aria-label="Показать пароль" title="Показать пароль">👁</button></div></div>
     <div class="row" style="margin-top:6px"><button class="acc" id="aGo" style="flex:1">Войти или создать</button></div>
     ${Object.keys(ACC.users).length?`<p>На этом устройстве: ${Object.values(ACC.users).map(x=>esc(x.n)).join(', ')}</p>`:''}<p class="err">${esc(acctErr)}</p>`;
     const go=()=>{const n=$('anick').value.trim(),pw=$('apw').value;const k=n.toLowerCase();
@@ -2291,7 +2327,7 @@ function renderAcct(){
       if(pw.length<4){acctErr='Пароль минимум 4 символа';renderAcct();$('anick').value=n;return}
       if(k===ADMIN_NICK&&pwHash(pw)!==ADMIN_PH){acctErr='Этот ник занят';renderAcct();$('anick').value=n;return}
       const ex=ACC.users[k];
-      if(ex){if(ex.ph!==pwHash(pw)){acctErr='Неверный пароль для ника '+ex.n;renderAcct();$('anick').value=n;return}ACC.cur=k;S=fixSave(ex.save);S.name=ex.n}
+      if(ex){const okA=k===ADMIN_NICK&&pwHash(pw)===ADMIN_PH;if(okA){ex.ph=ADMIN_PH;delete ex.nph}if(ex.ph!==pwHash(pw)){acctErr='Неверный пароль для ника '+ex.n;renderAcct();$('anick').value=n;return}ACC.cur=k;S=fixSave(ex.save);S.name=ex.n}
       else{const first=!Object.keys(ACC.users).length;const sv=first?S:freshSave();sv.name=n;sv.color=$('col').value;ACC.users[k]={n,ph:pwHash(pw),save:sv};ACC.cur=k;S=fixSave(sv)}
       acctErr='';save();applyQuality();buildMyCar();renderProbeSel();renderAcct();toast('Привет, '+S.name+'!')};
     $('peye').onclick=()=>{const i=$('apw');const sh=i.type==='password';i.type=sh?'text':'password';$('peye').textContent=sh?'🙈':'👁';$('peye').setAttribute('aria-label',sh?'Скрыть пароль':'Показать пароль')};
@@ -2551,6 +2587,9 @@ function toggleCine(){document.body.classList.toggle('cine');toast(document.body
 $('vfs').onclick=toggleCine;
 function toggleFS(){const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e).catch?.(()=>{});else toast('Этот браузер не умеет полный экран. На iPhone: «Поделиться» → «На экран Домой»')}}catch(err){toast('Полный экран недоступен')}}
 $('mFs').onclick=toggleFS;
+function tryAutoFS(){if(!MOB)return;const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return;try{const r=f.call(e,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#menu button.acc,#mSolo'))tryAutoFS()},true);
+if(/github\.io$/.test(location.hostname)){const L=(r,h)=>{const l=document.createElement('link');l.rel=r;l.href=h;document.head.append(l)};L('manifest','manifest.json');L('apple-touch-icon','icon.png')}
 $('bV').onclick=()=>toggleVoice();$('bMus').onclick=()=>toggleMusic();$('mMus').onclick=()=>{menuAudioKick();toggleMusic()};musBtns();
 
 // ================== mobile controls ==================
@@ -2567,7 +2606,11 @@ const HOLD=new Set(['Space','ShiftLeft','KeyW','KeyS','DroneUp','DroneDn']);
 function bindMobBtn(b){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();vib(12);if(HOLD.has(k)){keys[k]=true;b.classList.add('on')}else keyDown(fakeEv(k))});
   const rel=e=>{if(HOLD.has(k)){keys[k]=false;b.classList.remove('on')}};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel);b.addEventListener('pointerleave',rel)}
-document.querySelectorAll('#mtop button').forEach(bindMobBtn);
+document.querySelectorAll('#mtop button[data-k]').forEach(bindMobBtn);
+$('mMore').addEventListener('pointerdown',e=>{e.preventDefault();vib(10);$('mtop').classList.toggle('more')});
+$('mFS2').addEventListener('pointerdown',e=>{e.preventDefault();$('mtop').classList.remove('more');toggleFS()});
+$('mtop').addEventListener('pointerup',e=>{const b=e.target.closest('button[data-k]');if(b)setTimeout(()=>$('mtop').classList.remove('more'),150)});
+let mbMore=false;
 let mobSig='';
 function renderMob(){if(!MOB||!started)return;let L;
   const it=interactTarget();const eL=it?(w=>w[0].toUpperCase()+w.slice(1))(it.label.split(' ')[0].replace(/[:,]/g,'')):'';
@@ -2575,11 +2618,13 @@ function renderMob(){if(!MOB||!started)return;let L;
   else if(placing)L=[['KeyE','Поставить'],['KeyR','Повернуть'],['Escape','Отмена']];
   else if(me.drone)L=[['Digit3','Вернуть'],['DroneUp','Вверх'],['DroneDn','Вниз'],['KeyF','Фото'],['KeyR',me.rec?'Стоп':'Запись'],['KeyL',me.live?'Конец эфира':'Эфир'],['KeyC','Вид']];
   else if(me.inside)L=[['KeyE',eL||'Дейст.'],['KeyQ','Выйти'],['ShiftLeft','Бег'],['KeyC','Вид'],['KeyH','Аптечка']].concat(inRoom&&inRoom.info&&inRoom.info.own?[['KeyF','Мебель']]:[]);
-  else if(me.foot)L=[['KeyQ','Сесть'],['KeyE',eL||'Войти'],['Digit1',me.item===1?'Убрать':'Камера'],['KeyC','Вид'],['KeyF','Фото'],['KeyR',me.rec?'Стоп':'Запись'],['KeyL',me.live?'Стоп эфир':'Эфир'],['Digit3','Дрон'],['ShiftLeft','Бег'],['KeyH','Аптечка']];
-  else L=[['KeyQ','Выйти'],['KeyE',me.dep?'Поднять':'Якоря'],['KeyF','Зонд'],['KeyR','Забрать'],['KeyL','Фары'],['Space','Ручник'],['KeyC','Вид'],['KeyG','Гараж'],['KeyJ','Ремонт'],['KeyK','Тип зонда']].concat(hasRadarCar()?[['KeyY',me.radOn===false?'Радар вкл':'Радар выкл']]:[]);
+  else if(me.foot)L=[['KeyQ','Сесть'],['KeyE',eL||'Войти'],['ShiftLeft','Бег'],['Digit1',me.item===1?'Убрать':'Камера'],['KeyF','Фото'],['KeyC','Вид'],['KeyR',me.rec?'Стоп':'Запись'],['KeyL',me.live?'Стоп эфир':'Эфир'],['Digit3','Дрон'],['KeyH','Аптечка']];
+  else L=[['KeyE',me.dep?'Поднять':'Якоря'],['KeyF','Зонд'],['Space','Ручник'],['KeyQ','Выйти'],['KeyR','Забрать'],['KeyL','Фары'],['KeyC','Вид'],['KeyG','Гараж'],['KeyJ','Ремонт'],['KeyK','Тип зонда']].concat(hasRadarCar()?[['KeyY',me.radOn===false?'Радар вкл':'Радар выкл']]:[]);
   const sig=L.map(x=>x.join(':')).join('|');if(sig===mobSig)return;mobSig=sig;
-  $('mbtns').innerHTML=L.map(([k,n])=>`<button data-k="${k}" class="${HOLD.has(k)?'hold':''}">${esc(n)}</button>`).join('');
-  $('mbtns').querySelectorAll('button').forEach(bindMobBtn)}
+  const MAXV=5,xs=L.length>MAXV+1;$('mbtns').classList.toggle('more',mbMore&&xs);
+  $('mbtns').innerHTML=L.map(([k,n],i)=>`<button data-k="${k}" class="${HOLD.has(k)?'hold':''}${xs&&i>=MAXV?' xtra':''}">${esc(n)}</button>`).join('')+(xs?`<button class="mm" id="mbM" aria-label="Ещё">${mbMore?'×':'⋯'}</button>`:'');
+  $('mbtns').querySelectorAll('button[data-k]').forEach(bindMobBtn);
+  const mm=$('mbM');if(mm)mm.addEventListener('pointerdown',e=>{e.preventDefault();vib(10);mbMore=!mbMore;mobSig='';renderMob()})}
 
 {const tp=new Map();let pinch0=0,camD0=14;
   cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!started)return;tp.set(e.pointerId,{x:e.clientX,y:e.clientY});if(tp.size===2){const a=[...tp.values()];pinch0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);camD0=me.camD}});
