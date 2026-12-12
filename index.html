@@ -128,7 +128,7 @@ body.cine #top,body.cine #bottom,body.cine #mapwrap,body.cine #chat,body.cine #i
 .acct{background:#0b1312;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:6px}
 .acct input{flex:1}
 .acct p{margin:4px 0;color:var(--dim);font-size:13px}
-.err{color:#ff8f8f!important}
+.err{color:#ff8f8f!important;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 #mob{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
 body.mobile.playing #mob{display:block}
 #joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:22px;width:150px;height:150px;border-radius:50%;background:rgba(20,40,36,.45);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none}
@@ -2325,7 +2325,7 @@ function renderAcct(){
     const go=()=>{const n=$('anick').value.trim(),pw=$('apw').value;const k=n.toLowerCase();
       if(!nickOk(n)){acctErr='Ник: 3–16 букв или цифр, без пробелов по краям';renderAcct();return}
       if(pw.length<4){acctErr='Пароль минимум 4 символа';renderAcct();$('anick').value=n;return}
-      if(k===ADMIN_NICK&&pwHash(pw)!==ADMIN_PH){acctErr='Этот ник занят';renderAcct();$('anick').value=n;return}
+      if(k===ADMIN_NICK&&pwHash(pw)!==ADMIN_PH){acctErr='Пароль не подошёл. Если это твой аккаунт и ты хочешь этот пароль, пришли Claude код: '+pwHash(pw);renderAcct();$('anick').value=n;return}
       const ex=ACC.users[k];
       if(ex){const okA=k===ADMIN_NICK&&pwHash(pw)===ADMIN_PH;if(okA){ex.ph=ADMIN_PH;delete ex.nph}if(ex.ph!==pwHash(pw)){acctErr='Неверный пароль для ника '+ex.n;renderAcct();$('anick').value=n;return}ACC.cur=k;S=fixSave(ex.save);S.name=ex.n}
       else{const first=!Object.keys(ACC.users).length;const sv=first?S:freshSave();sv.name=n;sv.color=$('col').value;ACC.users[k]={n,ph:pwHash(pw),save:sv};ACC.cur=k;S=fixSave(sv)}
