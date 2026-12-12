@@ -357,7 +357,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 {
 // ================== data ==================
 const VEH=[
- {id:'sedan',dep:1.5,type:'int',name:'Седан',body:'sedan',price:0,spd:42,res:125,hp:100,anc:1.0,liv:null,txt:'Обычная легковушка. С неё начинают все охотники. Держит только слабый ветер.'},
+ {id:'sedan',dep:1.5,nodep:1,type:'int',name:'Седан',body:'sedan',price:0,spd:42,res:125,hp:100,anc:1.0,liv:null,txt:'Обычная легковушка. С неё начинают все охотники. Держит только слабый ветер. Якорей (деплоя) у неё нет.'},
  {id:'bison',dep:2,type:'int',name:'Пикап «Бизон»',body:'pickup',price:20000,spd:46,res:165,hp:160,anc:1.1,liv:['#e9ecef','#1d1f21'],txt:'Пикап с кенгурятником, дугой и люстрой. Самый быстрый на старте, но броня слабая.'},
  {id:'burev',dep:3.5,type:'int',name:'Буревестник',body:'tiv',price:90000,spd:39,res:250,hp:320,anc:1.2,liv:['#2c3034','#ff7a1a'],txt:'Высокий бронекорпус с наблюдательной башней и стальными якорями. Первый настоящий перехватчик.'},
  {id:'taran2',dep:3,type:'int',name:'Таран-2',body:'ram',price:160000,spd:43,res:290,hp:360,anc:1.25,liv:['#e3b505','#151515'],txt:'Низкий клин с юбками до земли: ветер не может подлезть под машину.'},
@@ -395,8 +395,11 @@ if(ACC.cur&&ACC.users[ACC.cur])S=fixSave(ACC.users[ACC.cur].save);else{ACC.cur=n
 function save(){ACC.at=Date.now();try{cloudPush()}catch(e){}try{if(ACC.cur&&ACC.users[ACC.cur]){ACC.users[ACC.cur].save=S;ACC.users[ACC.cur].n=S.name;localStorage.setItem(ACK,JSON.stringify(ACC))}else localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
 function cyrb(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 const pwHash=pw=>cyrb('shtorm:'+pw,7)+cyrb(pw+':rubezh',13);
-const ADMIN_NICK='storm_official',ADMIN_PH='1cv73q41qiv1fd6o1f72rh';
-const amOwner=()=>{const u=ACC.cur===ADMIN_NICK&&ACC.users[ACC.cur];if(!u)return false;if(u.nph&&u.nph===ADMIN_PH&&u.ph!==ADMIN_PH){u.ph=ADMIN_PH;delete u.nph;try{localStorage.setItem(ACK,JSON.stringify(ACC))}catch(e){}}return u.ph===ADMIN_PH};
+const ADMIN_NICK='storm_official',ADMIN_PH='z5k9tsf3gb1txjf2yksv1',ADMIN_PH2='5fp8xnsou6qqgc0u8bjx',CREATOR_NICK='tornado_official',CREATOR_PH='z5k9tsf3gb1txjf2yksv1';
+const OWNERS={[ADMIN_NICK]:[ADMIN_PH,ADMIN_PH2],[CREATOR_NICK]:[CREATOR_PH]};const ownPH=(k,h)=>isOwnerNick(k)&&!!h&&OWNERS[String(k).toLowerCase()].includes(h);const isOwnerNick=n=>Object.prototype.hasOwnProperty.call(OWNERS,String(n||'').toLowerCase());
+const amOwner=()=>{const u=isOwnerNick(ACC.cur)&&ACC.users[ACC.cur];if(!u)return false;if(u.nph&&ownPH(ACC.cur,u.nph)&&!ownPH(ACC.cur,u.ph)){u.ph=u.nph;delete u.nph;try{localStorage.setItem(ACK,JSON.stringify(ACC))}catch(e){}}return ownPH(ACC.cur,u.ph)};
+const ADMK='shtorm-adm-v1';function admLoad(){try{const L=JSON.parse(localStorage.getItem(ADMK));return Array.isArray(L)?L.filter(x=>typeof x==='string').slice(0,60):[]}catch(e){return[]}}
+function admStore(){try{localStorage.setItem(ADMK,JSON.stringify(W.admN))}catch(e){}}
 let npwShow='';
 const myPH=()=>ACC.cur&&ACC.users[ACC.cur]?ACC.users[ACC.cur].ph:'';
 const nickOk=n=>/^[\p{L}\p{N}_\-. ]{3,16}$/u.test(n)&&n.trim()===n;
@@ -1007,7 +1010,8 @@ function audioStep(){if(!AC||!eng)return;const sp=me.foot?0:Math.abs(me.sp);eng.
   const w=me.wind||0;windG.gain.setTargetAtTime(Math.min(.95,w/280)+(W.storm&&me.stormD<1400?.06:0),AC.currentTime,.3);windF.frequency.setTargetAtTime(250+w*3,AC.currentTime,.3)}
 
 // ================== game state ==================
-const W={clock:360,forceTy:'',day:{n:1,seed:1+Math.floor(Math.random()*2e9),st:'fc',tt:12,fc:null},storm:null,tor:null,forceEF:-1,ban:[],banN:[],kick:[],gifts:[],slots:{},ann:null,xt:[],warn:0};
+const W={clock:360,forceTy:'',day:{n:1,seed:1+Math.floor(Math.random()*2e9),st:'fc',tt:12,fc:null},storm:null,tor:null,forceEF:-1,ban:[],banN:[],kick:[],gifts:[],slots:{},ann:null,xt:[],warn:0,admN:[]};
+W.admN=admLoad();
 function makeForecast(seed,force){for(let k=0;k<800;k++){const f=fcOnce(seed+k*977);if(force==null||f.ri===force){if(force!=null)f.bust=false;return f}}return fcOnce(seed)}
 function fcOnce(seed){
   const r=rng(seed);const cape=Math.round(500+r()*5500),shear=Math.round(15+r()*60),srh=Math.round(60+r()*520),temp=Math.round(22+r()*14),dew=Math.round(11+r()*13),lcl=Math.round(550+r()*1500);
@@ -1148,6 +1152,7 @@ function renderProbeSel(){$('probesel').innerHTML=PRB.map((p,i)=>`<button data-p
 renderProbeSel();
 function toggleDeploy(){
   if(me.wrecked>0||me.foot)return;
+  if(!me.dep&&(VEH.find(v=>v.id===S.cur)||{}).nodep){toast('У седана нет якорей. Купи машину с деплоем в гараже (G)','bad');return}
   if(!me.dep&&Math.abs(me.sp)>2){toast('Сначала остановись, потом ставь якоря');return}
   me.dep=!me.dep;me.sp=0;me.depT=0;toast(me.dep?'Деплой начат: '+me.stats.dep.toFixed(1)+' с до полной силы якорей':'Якоря подняты');
 }
@@ -1366,7 +1371,7 @@ function worldPacket(){const t=W.tor,s=W.storm;return{d:{n:W.day.n,seed:W.day.se
   s:s?{x:Math.round(s.x),z:Math.round(s.z),vx:s.vx,vz:s.vz,left:s.left,next:s.next,sg:s.sg,g:Math.round(s.g*100)/100,hail:s.hail?1:0}:null,wn:W.warn||0,
   xt:W.xt.map(e=>[Math.round(e.x),Math.round(e.z),e.ef,Math.round(e.r),e.ty,e.ph,Math.round(e.t*10)/10,e.id,Math.round(e.vmax)]),
   t:t?{id:t.id,ty:t.ty,ph:t.ph,t:t.t,x:Math.round(t.x*10)/10,z:Math.round(t.z*10)/10,ef:t.ef||0,peak:t.peak,r:t.r,vmax:t.vmax,life:t.life,wob:t.wob}:null,
-  ban:W.ban.slice(-30),kick:W.kick.slice(-10),sv:net.sv?net.sv.name:'',dn:roomDeny.slice(-20),g:W.gifts.slice(-8),sl:W.slots,ann:W.ann,ev:(W.evs||[]).map(e=>[e.i,e.k,Math.round(e.t),e.n]),se:W.season,wx:[Math.round(W.wx.fog*100)/100,Math.round(W.wx.cl*100)/100,Math.round(W.nfog*100)/100,W.bz],fo:W.fo}}
+  ban:W.ban.slice(-30),kick:W.kick.slice(-10),sv:net.sv?net.sv.name:'',dn:roomDeny.slice(-20),g:W.gifts.slice(-8),an:W.admN.slice(0,60),sl:W.slots,ann:W.ann,ev:(W.evs||[]).map(e=>[e.i,e.k,Math.round(e.t),e.n]),se:W.season,wx:[Math.round(W.wx.fog*100)/100,Math.round(W.wx.cl*100)/100,Math.round(W.nfog*100)/100,W.bz],fo:W.fo}}
 const giftsSeen=new Set();let annSeen=null;
 function applyWorld(w,dt){
   if(!w||!w.d)return;
@@ -1386,7 +1391,8 @@ function applyWorld(w,dt){
   if(myId&&!net.isHost){
     if(Array.isArray(w.ban)&&w.ban.includes(myId)){net.leave('Тебя забанили на этом сервере');return}
     if(Array.isArray(w.kick)&&w.kick.includes(myId)){net.leave('Тебя выгнали с сервера');return}
-    if(Array.isArray(w.g))for(const g of w.g){if(g&&g.to===myId&&!giftsSeen.has(g.i)){giftsSeen.add(g.i);if(g.r){resetMyStats(true);continue}addCoins(clamp(num(g.a),0,1e9),'подарок от админа')}}
+    if(Array.isArray(w.an)){const was=isAdmin();W.admN=w.an.filter(x=>typeof x==='string').slice(0,60);if(was!==isAdmin())refreshAdminBtn()}
+    if(Array.isArray(w.g))for(const g of w.g){if(g&&g.to===myId&&!giftsSeen.has(g.i)){giftsSeen.add(g.i);if(g.r){resetMyStats(true);continue}if(g.ad){const L=admLoad().filter(x=>x!==ACC.cur);if(g.ad>0&&ACC.cur)L.push(ACC.cur);try{localStorage.setItem(ADMK,JSON.stringify(L))}catch(e){}toast(g.ad>0?'Создатель назначил тебя админом! Админка: O':'Ты больше не админ',g.ad>0?'money':'bad');setTimeout(refreshAdminBtn,300);continue}addCoins(clamp(num(g.a),0,1e9),'подарок от админа')}}
   }
 }
 
@@ -1395,7 +1401,7 @@ const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
 const params=new URLSearchParams(location.search);
 const streamCv=document.createElement('canvas');streamCv.width=256;streamCv.height=144;const streamCtx=streamCv.getContext('2d');
-const net={mode:'solo',isHost:true,admin:true,code:'',myId:'me',room:null,peer:null,conns:new Map(),hostConn:null,lastW:null,acc:0,frAcc:0,myChat:null,creator:false,watchers:new Map(),myWatch:null,pend:new Map(),names:new Map(),admins:new Set(),
+const net={owners:new Set(),mode:'solo',isHost:true,admin:true,code:'',myId:'me',room:null,peer:null,conns:new Map(),hostConn:null,lastW:null,acc:0,frAcc:0,myChat:null,creator:false,watchers:new Map(),myWatch:null,pend:new Map(),names:new Map(),admins:new Set(),
   myState(){const s={n:S.name||'Игрок',c:S.color,b:me.stats.body,v:S.cur,rd:me.stats.radar||'',ro:me.radOn===false?0:1,x:Math.round(me.x*10)/10,z:Math.round(me.z*10)/10,h:Math.round(me.h*100)/100,y:Math.round(me.y*10)/10,d:me.dep?1:0,L:me.lights?1:0,st:Math.round(me.steer*100)/100,sp:Math.round(me.sp*10)/10,
     p:me.probes.map(p=>[Math.round(p.x),Math.round(p.z),p.t])};
     if(me.foot){s.fo=1;s.fx=Math.round(me.fx*10)/10;s.fz=Math.round(me.fz*10)/10;s.fh=Math.round(me.fh*100)/100;s.fy=Math.round(me.fy*10)/10;s.it=me.item;s.wk=Math.abs(me.fsp||0)>.5?1:0}
@@ -1420,14 +1426,14 @@ const net={mode:'solo',isHost:true,admin:true,code:'',myId:'me',room:null,peer:n
     const now=performance.now();for(const [id,o] of others)if(now-o.seen>15000)removeOther(id,true);
   },
   disconnect(){this.pendCode='';this.sv=null;this.svName='';joinPwH='';roomDeny=[];try{if(this.peer)this.peer.destroy()}catch(e){}try{if(this.room)this.room.leave()}catch(e){}
-    voiceStop(true);this.peer=null;this.room=null;this.hostConn=null;this.conns.clear();this.pend.clear();this.names.clear();this.admins.clear();this.watchers.clear();this.myWatch=null;for(const id of [...others.keys()])removeOther(id,false);
+    voiceStop(true);this.peer=null;this.room=null;this.hostConn=null;this.conns.clear();this.pend.clear();this.names.clear();this.admins.clear();this.owners.clear();W.admN=admLoad();this.watchers.clear();this.myWatch=null;for(const id of [...others.keys()])removeOther(id,false);
     this.mode='solo';this.isHost=true;this.admin=true;this.myId='me';this.code='';this.creator=false;W.slots={};me.slot=0;W.ban=[];W.kick=[];W.gifts=[];refreshAdminBtn()},
   leave(why){this.disconnect();spawnAtBase();banner(why||'Отключено','Продолжаешь играть один');sysChat(why||'Отключено от сервера')}
 };
 function gotFrame(id,d){if(typeof d!=='string'||!d.startsWith('data:image/jpeg'))return;if(watching!==id)return;watchImg=d;const im=$('wimg');if(im)im.src=d}
-let admBypass=false,admPos=null;
+let admBypass=false,admPos=null,admOwn=false;
 function tyFrom(a){if(a==null)return '';a=String(a).toLowerCase();if(TTYPES[a])return a;const al={'верёвка':'rope','веревка':'rope','конус':'cone','труба':'stove','stovepipe':'stove','клин':'wedge','мульти':'multi','multivortex':'multi','многовихревой':'multi','часы':'hour','hourglass':'hour'};return al[a]||''}
-function isAdmin(){return amOwner()}
+function isAdmin(){return amOwner()||(!!ACC.cur&&W.admN.includes(ACC.cur))}
 function refreshAdminBtn(){const b=$('bA');b.classList.toggle('hide',!isAdmin());const n=helpQ.filter(h=>Date.now()-h.at<300000).length;b.innerHTML='Админ'+(n?'<span id="helpbadge">SOS '+n+'</span>':'')}
 function upsertOther(id,s){
   if(!s||typeof s!=='object'||id===net.myId)return;
@@ -1457,8 +1463,8 @@ async function claudeRoom(){await claudeReady;if(!inClaude)return null;return Pr
 let joinPwH='',roomDeny=[];const LOBBY=new Map();let lobbyRm=null;
 claudeRoomP.then(rm=>{if(!rm)return;lobbyRm=rm;try{rm.onPeers(ch=>{for(const p of ch.peers){if(p.sameTab)continue;const lb=p.presence&&p.presence.lb;if(lb&&typeof lb.c==='string')LOBBY.set(p.peer,{c:String(lb.c).slice(0,6).toUpperCase(),n:String(lb.n||'Сервер').slice(0,24),p:lb.p?1:0,k:clamp(num(lb.k,1)|0,1,MAXP),h:String(lb.h||'').slice(0,16),at:Date.now()});else LOBBY.delete(p.peer)}for(const p of ch.left)LOBBY.delete(p.peer);if(!$('mListBox').classList.contains('hide'))renderLobby();for(const p of ch.peers){if(!p.sameTab)acIn(p.presence&&p.presence.ac)}})}catch(e){}}).catch(()=>{});
 const acSeen=new Set();let acList=[];
-function acIn(L){if(!Array.isArray(L))return;for(const c of L.slice(-6)){if(!c||typeof c.i!=='string'||acSeen.has(c.i))continue;acSeen.add(c.i);if(Date.now()-num(c.at)>120000||String(c.n||'').toLowerCase()!==ADMIN_NICK.toLowerCase())continue;
-  if(!net.isHost||!(c.c==='*'||c.c===net.code))continue;if(!started&&c.c==='*')continue;admBypass=true;admPos=c.c!=='*'&&isFinite(c.px)&&isFinite(c.pz)?{x:+c.px,z:+c.pz}:null;try{if(c.a==='ev')runEvent(String(c.arg),num(c.arg2),admPos,c.i);else adm(String(c.a),c.arg==null?undefined:String(c.arg),c.arg2==null?undefined:String(c.arg2))}catch(e){console.warn(e)}finally{admBypass=false;admPos=null}}}
+function acIn(L){if(!Array.isArray(L))return;for(const c of L.slice(-6)){if(!c||typeof c.i!=='string'||acSeen.has(c.i))continue;acSeen.add(c.i);if(Date.now()-num(c.at)>120000||!(isOwnerNick(c.n)||(c.c!=='*'&&W.admN.includes(String(c.n||'').toLowerCase()))))continue;
+  if(!net.isHost||!(c.c==='*'||c.c===net.code))continue;if(!started&&c.c==='*')continue;admBypass=true;admOwn=isOwnerNick(c.n);admPos=c.c!=='*'&&isFinite(c.px)&&isFinite(c.pz)?{x:+c.px,z:+c.pz}:null;try{if(c.a==='ev')runEvent(String(c.arg),num(c.arg2),admPos,c.i);else adm(String(c.a),c.arg==null?undefined:String(c.arg),c.arg2==null?undefined:String(c.arg2))}catch(e){console.warn(e)}finally{admBypass=false;admPos=null;admOwn=false}}}
 function pushAc(c){c.i=c.i||rid();c.at=Date.now();c.n=S.name;acSeen.add(c.i);acList.push(c);acList=acList.slice(-6);lobbyKey='';lobbyAcc=9;lobbyTick(0);return c.i}
 function lobbyList(){return [...LOBBY.values()]}
 function lobbyFind(code){return lobbyList().find(l=>l.c===code)}
@@ -1482,7 +1488,7 @@ async function hostServer(code,onState){roomDeny=[];
       if(!net.conns.has(conn.peer))return;
       if(m.t==='st')upsertOther(conn.peer,m.s);
       if(m.t==='chat'&&typeof m.s==='string'){const o=others.get(conn.peer);const n=net.names.get(conn.peer)||(o?o.n:'Игрок'),c=o?o.c:'#cccccc';addChat(n,m.s.slice(0,120),c);net.broadcast({t:'chat',n,c,s:m.s.slice(0,120)},conn.peer);chatIn(conn.peer,n,m.s)}
-      if(m.t==='adm'&&net.admins.has(conn.peer)){admBypass=true;admPos=isFinite(m.px)&&isFinite(m.pz)?{x:+m.px,z:+m.pz}:null;try{const tg=typeof m.id==='string'?others.get(m.id):null;adm(String(m.a),tg||(m.arg==null?undefined:m.arg),m.arg2==null?undefined:m.arg2)}finally{admBypass=false;admPos=null}return}
+      if(m.t==='adm'&&net.admins.has(conn.peer)){admBypass=true;admOwn=net.owners.has(conn.peer);admPos=isFinite(m.px)&&isFinite(m.pz)?{x:+m.px,z:+m.pz}:null;try{const tg=typeof m.id==='string'?others.get(m.id):null;adm(String(m.a),tg||(m.arg==null?undefined:m.arg),m.arg2==null?undefined:m.arg2)}finally{admBypass=false;admPos=null;admOwn=false}return}
       if(m.t==='watch')net.setWatch(conn.peer,typeof m.id==='string'?m.id:null);
       if(m.t==='fr'&&typeof m.d==='string'&&m.d.length<60000)net.relayFrame(conn.peer,m.d);
     });
@@ -1497,7 +1503,7 @@ async function joinServer(code,onState){
   const to=setTimeout(()=>{if(!ok){onState('Сервер не отвечает. Проверь код.');try{p.destroy()}catch(e){}}},25000);
   p.on('call',onVoiceCall);
   p.on('open',id=>{net.myId=id;const c=p.connect(PFX+code.toLowerCase(),{reliable:true});net.hostConn=c;
-    c.on('open',()=>{try{c.send({t:'hi',n:S.name,ph:myPH(),v:6,sp:joinPwH})}catch(e){}});
+    c.on('open',()=>{try{c.send({t:'hi',n:S.name,ph:myPH(),v:6,sp:joinPwH,an:amOwner()?(S.admN||[]):undefined})}catch(e){}});
     c.on('data',m=>{if(!m||typeof m!=='object')return;
       if(m.t==='ok'&&!ok){ok=true;clearTimeout(to);net.mode='peer';net.isHost=false;net.admin=false;net.code=code;onState('ok');return}
       if(m.t==='deny'){ok=true;clearTimeout(to);const why=String(m.why||'');net.disconnect();if(why==='spw'){onState('spw');return}onState(why==='taken'?'Ник «'+S.name+'» уже занят на этом сервере. Смени ник в главном меню.':why==='pw'?'Ник «'+S.name+'» на этом сервере зарегистрирован с другим паролем.':why==='ban'?'Ты забанен на этом сервере.':'Сервер не пустил тебя');return}
@@ -1519,8 +1525,10 @@ function hostHello(conn,m){const id=conn.peer;const n=String(m.n||'').slice(0,16
   if(W.banN.includes(k))return deny('ban');
   if(net.sv&&net.sv.priv&&String(m.sp||'')!==net.sv.pwh)return deny('spw');
   const taken=k===String(S.name).toLowerCase()||[...net.names.values()].some(x=>x.toLowerCase()===k);if(taken)return deny('taken');
-  if(k===ADMIN_NICK&&ph!==ADMIN_PH)return deny('pw');
-  if(k!==ADMIN_NICK){const reg=regGet();if(reg[k]&&reg[k]!==ph)return deny('pw');regSet(n,ph)}net.pend.delete(id);net.conns.set(id,conn);net.names.set(id,n);if(k===ADMIN_NICK)net.admins.add(id);try{conn.send({t:'ok'})}catch(e){}}
+  if(isOwnerNick(k)&&!ownPH(k,ph))return deny('pw');
+  if(!isOwnerNick(k)){const reg=regGet();if(reg[k]&&reg[k]!==ph)return deny('pw');regSet(n,ph)}net.pend.delete(id);net.conns.set(id,conn);net.names.set(id,n);
+  if(isOwnerNick(k)){net.admins.add(id);net.owners.add(id);if(Array.isArray(m.an)){let ch=0;for(const x of m.an.slice(0,60)){const q=String(x).toLowerCase().slice(0,16);if(q&&!isOwnerNick(q)&&!W.admN.includes(q)){W.admN.push(q);ch=1}}if(ch)admStore()}}
+  else if(W.admN.includes(k))net.admins.add(id);try{conn.send({t:'ok'})}catch(e){}}
 const HELPRX=/^\s*[\/!]?(help|хелп|помощь|помогите|sos|сос)\b/i;
 let helpQ=[];
 const BOTN='🤖 Штормик',BOTC='#7fd1ff';
@@ -1599,7 +1607,12 @@ let confirmReset=false;
 function resetMyStats(byAdmin){const keep={name:S.name,color:S.color,look:S.look,music:S.music,q:S.q,helpOn:S.helpOn,evAll:S.evAll};S=Object.assign(freshSave(),keep);save();try{buildMyCar();renderProbeSel()}catch(e){}me.hp=me.stats.hp;banner('Статистика сброшена',byAdmin?'Админ сбросил твой прогресс: деньги, машины и зонды как в начале':'Прогресс сброшен');if(byAdmin)sysChat('Админ сбросил твою статистику')}
 function adm(a,arg,arg2){
   if(!isAdmin()&&!admBypass){toast('Команды только для админа','bad');return}
-  const HOSTA=['tornado','ef','stop','day','risk','ann','kick','ban','unban','type','time','del','event','ev','rst','wx'];
+  if((a==='mkadm'||a==='rmadm')&&!admBypass){if(!amOwner()){toast('Назначать админов может только создатель','bad');return}
+    const tg=typeof arg==='object'&&arg?arg:findPlayer(arg);const k=String(tg?tg.n:(arg||'')).toLowerCase().trim().slice(0,16);
+    if(!k||!nickOk(k)){sysChat('Напиши так: /admin ник или /unadmin ник');return}if(isOwnerNick(k)){toast('Это аккаунт создателя');return}
+    S.admN=(S.admN||[]).filter(x=>x!==k);if(a==='mkadm')S.admN.push(k);save();if(tg)arg=tg;else arg=k}
+  if((a==='mkadm'||a==='rmadm')&&admBypass&&!admOwn)return;
+  const HOSTA=['tornado','ef','stop','day','risk','ann','kick','ban','unban','type','time','del','event','ev','rst','wx','mkadm','rmadm'];
   if(a==='event'){a='ev';arg2=arg;arg='outbreak'}
   if(!admBypass&&a==='ev'){if(!EVS[arg]){sysChat('Ивенты: '+Object.entries(EVS).map(([k,v])=>k+' ('+v.n+')').join(', '));return}
     const all=S.evAll!==false;
@@ -1616,6 +1629,10 @@ function adm(a,arg,arg2){
     else{const n=clamp(Math.round(+arg||0),0,1e9);if(n>0)addCoins(n,'админ')}
   }
   if(a==='wx'){let o={};try{o=JSON.parse(String(arg))}catch(e){}if(o&&typeof o==='object'){const c={};['fog','cl','cape','temp','hum'].forEach(k=>{if(o[k]!=null&&isFinite(+o[k]))c[k]=+o[k]});wxApply(c);toast('Погода изменена')}}
+  if(a==='mkadm'||a==='rmadm'){const tg=typeof arg==='object'&&arg?arg:findPlayer(arg);const k=String(tg?tg.n:(arg||'')).toLowerCase().trim().slice(0,16);if(!k||isOwnerNick(k))return;
+    W.admN=W.admN.filter(x=>x!==k);if(a==='mkadm')W.admN.push(k);admStore();
+    if(tg&&tg.id){if(a==='mkadm')net.admins.add(tg.id);else net.admins.delete(tg.id);W.gifts.push({i:rid(),to:tg.id,a:0,ad:a==='mkadm'?1:-1})}
+    sysChat((a==='mkadm'?'Теперь админ: ':'Больше не админ: ')+(tg?tg.n:k));refreshAdminBtn();if($('admin').classList.contains('open'))renderAdmin();return}
   if(a==='rst'){const tgt=typeof arg==='object'?arg:findPlayer(arg);if(!tgt){toast('Игрок не найден');return}W.gifts.push({i:rid(),to:tgt.id,a:0,r:1});sysChat('Статистика сброшена у '+tgt.n)}
   if(a==='kick'||a==='ban'){const o=typeof arg==='object'?arg:findPlayer(arg);if(!o){toast('Игрок не найден');return}
     if(a==='ban'){W.ban.push(o.id);W.banN.push(o.n.toLowerCase())}else W.kick.push(o.id);kickConn(o.id);setTimeout(()=>removeOther(o.id,false),600);sysChat(o.n+(a==='ban'?' забанен':' выгнан'))}
@@ -1649,7 +1666,7 @@ function command(v){
   if(cmd==='code'){sysChat(net.code?'Код сервера: '+net.code:'Ты играешь один');return}
   if(cmd==='ann'){adm('ann',a.join(' '));return}
   if(cmd==='ev'||cmd==='ивент'){adm('ev',(a[0]||'').toLowerCase(),a[1]);return}
-  const map={resetstats:'rst',сброс:'rst',rst:'rst',delall:'del',del:'del',delete:'del',удалить:'del',event:'event',outbreak:'event',type:'type',time:'time',give:'give',money:'give',kick:'kick',ban:'ban',unban:'unban',tornado:'tornado',ef:'ef',stop:'stop',day:'day',risk:'risk',heal:'heal',unlock:'unlock',tp:'tp',reset:'reset',fly:'fly',god:'god',speed:'speed',car:'car'};
+  const map={resetstats:'rst',сброс:'rst',rst:'rst',delall:'del',del:'del',delete:'del',удалить:'del',event:'event',outbreak:'event',type:'type',time:'time',give:'give',money:'give',kick:'kick',ban:'ban',unban:'unban',tornado:'tornado',ef:'ef',stop:'stop',day:'day',risk:'risk',heal:'heal',unlock:'unlock',tp:'tp',reset:'reset',fly:'fly',god:'god',speed:'speed',car:'car',admin:'mkadm',админ:'mkadm',op:'mkadm',unadmin:'rmadm',deadmin:'rmadm',снятьадмина:'rmadm',deop:'rmadm'};
   if(!map[cmd]){sysChat('Нет такой команды. '+HELP);return}
   adm(map[cmd],a[0],a.length>1?a[1]:undefined);
 }
@@ -1670,15 +1687,16 @@ function renderAdmin(){
      <div class="row">Торнадо: <input id="evN" type="number" min="2" max="12" value="10" style="width:70px">${lobbyRm?`<button data-a="evAll" class="${S.evAll!==false?'acc':''}">На всех серверах: ${S.evAll!==false?'да':'нет'}</button>`:''}</div>
      <div class="row" style="flex-wrap:wrap">${Object.entries(EVS).map(([k,v])=>`<button data-a="E:${k}" ${evOn(k)?'class="acc"':''}>${v.e} ${v.n}</button>`).join('')}</div></div>
    <div class="card"><h3>Запросы help</h3><p>Когда игрок пишет help, тебе приходит уведомление. Штормик всё равно ответит игроку.</p><button data-a="helpTog" class="${S.helpOn===false?'':'acc'}">Уведомления: ${S.helpOn===false?'выкл':'вкл'}</button></div>
-   <div class="card" style="grid-column:1/-1;border-color:#ffd166"><h3>🔑 Новый пароль админа</h3><p>Введи длинный пароль два раза (лучше 4–5 слов, минимум 12 символов). Игра покажет код. Пришли Claude только код, сам пароль никому не пиши. Пока не выйдет обновление, вход работает по старому паролю, после обновления только по новому.</p>
+   ${amOwner()?`<div class="card" style="grid-column:1/-1"><h3>👑 Админы (назначает создатель)</h3><p>Команда в чате: /admin ник или /unadmin ник. Можно и кнопкой у игрока ниже.</p><div class="row"><input id="admNick" maxlength="16" placeholder="Ник игрока" style="flex:1"><button class="acc" data-a="mkA">Сделать админом</button></div><div class="row" style="flex-wrap:wrap">${[...new Set([...(S.admN||[]),...W.admN])].map(n=>`<button data-a="rmA:${esc(n)}">✕ ${esc(n)}</button>`).join('')||'<span style="color:var(--dim)">Пока нет админов</span>'}</div></div>`:''}
+   ${amOwner()?`<div class="card" style="grid-column:1/-1;border-color:#ffd166"><h3>🔑 Новый пароль админа</h3><p>Введи длинный пароль два раза (лучше 4–5 слов, минимум 12 символов). Игра покажет код. Пришли Claude только код, сам пароль никому не пиши. Пока не выйдет обновление, вход работает по старому паролю, после обновления только по новому.</p>
      <div class="row" style="flex-wrap:wrap"><input id="npw1" type="password" maxlength="80" placeholder="Новый пароль" autocomplete="new-password" style="flex:1;min-width:180px"><input id="npw2" type="password" maxlength="80" placeholder="Ещё раз" autocomplete="new-password" style="flex:1;min-width:180px"><button class="acc" data-a="npw">Получить код</button></div>
-     ${npwShow?`<div class="row" style="flex-wrap:wrap;align-items:center"><span>Код для Claude:</span><b id="npwCode" style="font-family:monospace;font-size:18px;user-select:all;background:#0006;padding:6px 10px;border-radius:8px">${esc(npwShow)}</b><button data-a="npwCopy">Копировать код</button></div>`:''}</div>
+     ${npwShow?`<div class="row" style="flex-wrap:wrap;align-items:center"><span>Код для Claude:</span><b id="npwCode" style="font-family:monospace;font-size:18px;user-select:all;background:#0006;padding:6px 10px;border-radius:8px">${esc(npwShow)}</b><button data-a="npwCopy">Копировать код</button></div>`:''}</div>`:''}
    <div class="card"><h3>Объявление всем</h3><input id="annT" maxlength="100" placeholder="Текст"><button data-a="ann">Показать всем</button></div>
   </div>
   ${helpQ.length?`<h3 style="margin:16px 0 6px;color:#ff8f8f">Просят помощь</h3><div class="plist">${helpQ.map(q=>`<div><b>${esc(q.n)}</b><span style="color:var(--dim)">${esc(q.t)} · ${Math.max(1,Math.round((Date.now()-q.at)/60000))} мин назад</span><button data-a="h:${esc(q.id)}">К нему</button><button data-a="x:${esc(q.id)}">Готово</button></div>`).join('')}</div>`:''}
   <h3 style="margin:16px 0 6px">Игроки на сервере (${pl.length+1}/${MAXP})</h3>
   ${pl.length?'<p style="color:var(--dim);font-size:13px">Чтобы дать игроку денег, впиши сумму рядом с ником и нажми «Дать».</p>':''}
-  <div class="plist">${pl.length?pl.map(o=>`<div><i style="width:10px;height:10px;border-radius:50%;background:${o.c}"></i><b>${esc(o.n)}${o.vc?' 🎤':''}</b><input type="number" min="1" placeholder="Сумма" data-amt="${esc(o.id)}" style="width:110px"><button class="acc" data-a="G:${esc(o.id)}">Дать</button><button data-a="g:${esc(o.id)}">+1 000 000</button><button data-a="t:${esc(o.id)}">К нему</button><button data-a="k:${esc(o.id)}">Кик</button><button data-a="R:${esc(o.id)}">Сброс статистики</button><button class="red" data-a="b:${esc(o.id)}">Бан</button></div>`).join(''):'<p style="color:var(--dim)">Пока никого. Пригласи друзей кодом сервера.</p>'}</div>
+  <div class="plist">${pl.length?pl.map(o=>`<div><i style="width:10px;height:10px;border-radius:50%;background:${o.c}"></i><b>${esc(o.n)}${o.vc?' 🎤':''}</b><input type="number" min="1" placeholder="Сумма" data-amt="${esc(o.id)}" style="width:110px"><button class="acc" data-a="G:${esc(o.id)}">Дать</button><button data-a="g:${esc(o.id)}">+1 000 000</button><button data-a="t:${esc(o.id)}">К нему</button><button data-a="k:${esc(o.id)}">Кик</button><button data-a="R:${esc(o.id)}">Сброс статистики</button>${amOwner()?`<button data-a="A:${esc(o.id)}" class="${W.admN.includes(String(o.n).toLowerCase())?'acc':''}">${W.admN.includes(String(o.n).toLowerCase())?'Снять админа':'Сделать админом'}</button>`:''}<button class="red" data-a="b:${esc(o.id)}">Бан</button></div>`).join(''):'<p style="color:var(--dim)">Пока никого. Пригласи друзей кодом сервера.</p>'}</div>
   ${W.banN.length?`<h3 style="margin:16px 0 6px">Забанены</h3><div class="plist">${W.banN.map(n=>`<div><b>${esc(n)}</b><button data-a="u:${esc(n)}">Разбанить</button></div>`).join('')}</div>`:''}
   <p style="color:var(--dim);font-size:13px">${esc(HELP)}</p>`;
   $('admbody').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
@@ -1686,11 +1704,13 @@ function renderAdmin(){
     else if(['heal','unlock','day','tp','fly','god','stop','del'].includes(a))adm(a);else if(a==='event')adm('event',10);else if(a==='wxGo'){const o={};['fog','cl','cape','temp','hum'].forEach(k=>{const v=$('wx_'+k).value;if(v!=='')o[k]=+v});adm('wx',JSON.stringify(o))}else if(a==='wxFog')adm('wx',JSON.stringify({fog:90,cl:60,hum:100}));else if(a==='wxSun')adm('wx',JSON.stringify({fog:0,cl:0}));else if(a==='wxAuto')adm('wx',JSON.stringify({fog:-1,cl:-1}));else if(a==='rstMe'){adm('reset');renderAdmin()}else if(a==='evAll'){S.evAll=S.evAll===false;save();renderAdmin()}else if(a.startsWith('E:')){const k=a.slice(2);adm('ev',k,k==='outbreak'?(+$('evN').value||10):k==='bolt'?50:undefined)}else if(a==='tpb')adm('tp','base');else if(a==='spd')adm('speed',me.speedMul>=5?1:me.speedMul+1);
     else if(a==='ann')adm('ann',$('annT').value);
     else if(a==='npw'){const p1=$('npw1').value,p2=$('npw2').value;if(p1.length<12){toast('Пароль слишком короткий: минимум 12 символов');return}if(p1!==p2){toast('Пароли не совпадают');return}const u=ACC.users[ACC.cur];if(!u||!amOwner())return;npwShow=pwHash(p1);u.nph=npwShow;$('npw1').value=$('npw2').value='';save();renderAdmin();toast('Код готов. Пришли его Claude')}
+    else if(a==='mkA'){const n=$('admNick').value.trim();if(!n){toast('Впиши ник');return}adm('mkadm',n);setTimeout(renderAdmin,300)}
+    else if(a.startsWith('rmA:')){adm('rmadm',a.slice(4));setTimeout(renderAdmin,300)}
     else if(a==='npwCopy'){const t=npwShow;try{navigator.clipboard.writeText(t).then(()=>toast('Код скопирован'),()=>toast('Код: '+t))}catch(e){toast('Код: '+t)}}
     else if(a==='helpTog'){S.helpOn=S.helpOn===false;save();toast('Уведомления help: '+(S.helpOn?'вкл':'выкл'));renderAdmin()}
     else if(a.startsWith('tor'))adm('tornado',a.slice(3));else if(a.startsWith('risk'))adm('risk',a.slice(4));
     else if(a.startsWith('ty:'))adm('type',a.slice(3));else if(a.startsWith('tm:'))adm('time',a.slice(3));
-    else{const k=a[0],id=a.slice(2);if(k==='u'){adm('unban',id);return}if(k==='x'){helpQ=helpQ.filter(q=>q.id!==id);refreshAdminBtn();renderAdmin();return}if(k==='h'){helpQ=helpQ.filter(q=>q.id!==id);refreshAdminBtn();const o=others.get(id);if(o)adm('tp',o.n);else toast('Игрок уже вышел');return}const o=others.get(id);if(!o)return;if(k==='G'){const inp=[...document.querySelectorAll('[data-amt]')].find(x=>x.dataset.amt===id);const n=Math.round(+(inp&&inp.value)||0);if(n<=0){toast('Впиши сумму');return}adm('give',o,n);toast('Выдано '+fmt(n)+' игроку '+o.n,'money');return}if(k==='R'){adm('rst',o);return}if(k==='g')adm('give',o,1000000);if(k==='k')adm('kick',o);if(k==='b')adm('ban',o);if(k==='t')adm('tp',o.n)}});
+    else{const k=a[0],id=a.slice(2);if(k==='u'){adm('unban',id);return}if(k==='x'){helpQ=helpQ.filter(q=>q.id!==id);refreshAdminBtn();renderAdmin();return}if(k==='h'){helpQ=helpQ.filter(q=>q.id!==id);refreshAdminBtn();const o=others.get(id);if(o)adm('tp',o.n);else toast('Игрок уже вышел');return}const o=others.get(id);if(!o)return;if(k==='G'){const inp=[...document.querySelectorAll('[data-amt]')].find(x=>x.dataset.amt===id);const n=Math.round(+(inp&&inp.value)||0);if(n<=0){toast('Впиши сумму');return}adm('give',o,n);toast('Выдано '+fmt(n)+' игроку '+o.n,'money');return}if(k==='R'){adm('rst',o);return}if(k==='A'){adm(W.admN.includes(String(o.n).toLowerCase())?'rmadm':'mkadm',o);return}if(k==='g')adm('give',o,1000000);if(k==='k')adm('kick',o);if(k==='b')adm('ban',o);if(k==='t')adm('tp',o.n)}});
 }
 function renderServer(){
   const pl=[[S.name||'Ты',S.color,'ты'+(isAdmin()?', админ':''),me.slot],...[...others.values()].map(o=>[o.n,o.c,'',o.slot])];
@@ -2325,23 +2345,28 @@ function renderAcct(){
     const go=()=>{const n=$('anick').value.trim(),pw=$('apw').value;const k=n.toLowerCase();
       if(!nickOk(n)){acctErr='Ник: 3–16 букв или цифр, без пробелов по краям';renderAcct();return}
       if(pw.length<4){acctErr='Пароль минимум 4 символа';renderAcct();$('anick').value=n;return}
-      if(k===ADMIN_NICK&&pwHash(pw)!==ADMIN_PH){acctErr='Пароль не подошёл. Если это твой аккаунт и ты хочешь этот пароль, пришли Claude код: '+pwHash(pw);renderAcct();$('anick').value=n;return}
+      if(isOwnerNick(k)&&!ownPH(k,pwHash(pw))){acctErr='Пароль не подошёл. Если это твой аккаунт и ты хочешь этот пароль, пришли Claude код: '+pwHash(pw);renderAcct();$('anick').value=n;return}
       const ex=ACC.users[k];
-      if(ex){const okA=k===ADMIN_NICK&&pwHash(pw)===ADMIN_PH;if(okA){ex.ph=ADMIN_PH;delete ex.nph}if(ex.ph!==pwHash(pw)){acctErr='Неверный пароль для ника '+ex.n;renderAcct();$('anick').value=n;return}ACC.cur=k;S=fixSave(ex.save);S.name=ex.n}
+      if(ex){const okA=ownPH(k,pwHash(pw));if(okA){ex.ph=pwHash(pw);delete ex.nph}if(ex.ph!==pwHash(pw)){acctErr='Неверный пароль для ника '+ex.n;renderAcct();$('anick').value=n;return}ACC.cur=k;S=fixSave(ex.save);S.name=ex.n}
       else{const first=!Object.keys(ACC.users).length;const sv=first?S:freshSave();sv.name=n;sv.color=$('col').value;ACC.users[k]={n,ph:pwHash(pw),save:sv};ACC.cur=k;S=fixSave(sv)}
       acctErr='';save();applyQuality();buildMyCar();renderProbeSel();renderAcct();toast('Привет, '+S.name+'!')};
     $('peye').onclick=()=>{const i=$('apw');const sh=i.type==='password';i.type=sh?'text':'password';$('peye').textContent=sh?'🙈':'👁';$('peye').setAttribute('aria-label',sh?'Скрыть пароль':'Показать пароль')};
     $('aGo').onclick=go;$('apw').onkeydown=e=>{if(e.key==='Enter')go()};return}
+  if(acctMode==='del'){el.innerHTML=`<b>Удалить аккаунт ${esc(u.n)}</b><p>Пропадут монеты, машины, дома и вся статистика этого аккаунта. Вернуть будет нельзя. Чтобы подтвердить, введи пароль.</p><div class="row"><div class="pwrap"><input id="dpw" type="password" maxlength="80" placeholder="Пароль" autocomplete="current-password"></div></div><div class="row" style="margin-top:6px"><button class="red" id="dGo" style="flex:1">Удалить навсегда</button><button id="dNo">Отмена</button></div><p class="err">${esc(acctErr)}</p>`;
+    $('dNo').onclick=()=>{acctMode='';acctErr='';renderAcct()};
+    $('dGo').onclick=()=>{const pw=$('dpw').value;if(pwHash(pw)!==u.ph){acctErr='Неверный пароль';renderAcct();return}if(isOwnerNick(ACC.cur)){acctErr='Аккаунт создателя удалить нельзя';renderAcct();return}
+      const nm=u.n;delete ACC.users[ACC.cur];ACC.cur=null;ACC.at=Date.now();try{localStorage.setItem(ACK,JSON.stringify(ACC))}catch(e){}try{cloudPush()}catch(e){}S=fixSave(null);acctMode='';acctErr='';renderAcct();toast('Аккаунт '+nm+' удалён')};return}
   if(acctMode==='rename'){el.innerHTML=`<b>Сменить ник</b><p>Новый ник нельзя взять, если он уже занят.</p><div class="row"><input id="rnick" maxlength="16" value="${esc(u.n)}"><button class="acc" id="rGo">Сохранить</button><button id="rNo">Отмена</button></div><p class="err">${esc(acctErr)}</p>`;
     $('rNo').onclick=()=>{acctMode='';acctErr='';renderAcct()};
     $('rGo').onclick=()=>{const n=$('rnick').value.trim(),k=n.toLowerCase();if(!nickOk(n)){acctErr='Ник: 3–16 букв или цифр';renderAcct();return}
-      if((k!==ACC.cur&&ACC.users[k])||(k===ADMIN_NICK&&!amOwner())){acctErr='Ник «'+n+'» уже занят';renderAcct();return}
+      if((k!==ACC.cur&&ACC.users[k])||(isOwnerNick(k)&&k!==ACC.cur)){acctErr='Ник «'+n+'» уже занят';renderAcct();return}
       const rec=ACC.users[ACC.cur];delete ACC.users[ACC.cur];rec.n=n;ACC.users[k]=rec;ACC.cur=k;S.name=n;save();acctMode='';acctErr='';renderAcct();toast('Теперь твой ник: '+n)};return}
   el.innerHTML=`<div class="row"><span style="flex:1">Ты вошёл как <b style="color:${safeCol(S.color)}">${esc(u.n)}</b>${amOwner()?' <span class="risk" style="background:#ffd166">АДМИН</span>':''}</span><input id="col" type="color" value="${esc(S.color)}" style="width:50px;padding:4px;height:40px;flex:0 0 auto" aria-label="Цвет"></div>
-    <div class="row" style="margin-top:6px"><button class="acc" id="aChar">Мой персонаж</button><button id="aRen">Сменить ник</button><button id="aOut">Выйти из аккаунта</button></div><p>Ник и пароль запомнены${inClaude?(cloudDoc?' в облаке, вход на любом устройстве автоматически':''):' на этом устройстве'}. Больше вводить не нужно.</p>`;
+    <div class="row" style="margin-top:6px"><button class="acc" id="aChar">Мой персонаж</button><button id="aRen">Сменить ник</button><button id="aOut">Выйти из аккаунта</button><button class="red" id="aDel">Удалить аккаунт</button></div><p>Ник и пароль запомнены${inClaude?(cloudDoc?' в облаке, вход на любом устройстве автоматически':''):' на этом устройстве'}. Больше вводить не нужно.</p>`;
   $('col').onchange=e=>{S.color=e.target.value;save();buildMyCar();renderAcct()};
   $('aChar').onclick=openChar;
   $('aRen').onclick=()=>{acctMode='rename';acctErr='';renderAcct()};
+  $('aDel').onclick=()=>{acctMode='del';acctErr='';renderAcct()};
   $('aOut').onclick=()=>{if(!outConfirm){outConfirm=true;$('aOut').textContent='Точно выйти?';setTimeout(()=>{outConfirm=false},4000);return}outConfirm=false;ACC.users[ACC.cur].save=S;ACC.cur=null;ACC.at=Date.now();try{localStorage.setItem(ACK,JSON.stringify(ACC))}catch(e){}cloudPush();S=fixSave(null);renderAcct()};
 }
 var outConfirm=false;
@@ -2619,7 +2644,7 @@ function renderMob(){if(!MOB||!started)return;let L;
   else if(me.drone)L=[['Digit3','Вернуть'],['DroneUp','Вверх'],['DroneDn','Вниз'],['KeyF','Фото'],['KeyR',me.rec?'Стоп':'Запись'],['KeyL',me.live?'Конец эфира':'Эфир'],['KeyC','Вид']];
   else if(me.inside)L=[['KeyE',eL||'Дейст.'],['KeyQ','Выйти'],['ShiftLeft','Бег'],['KeyC','Вид'],['KeyH','Аптечка']].concat(inRoom&&inRoom.info&&inRoom.info.own?[['KeyF','Мебель']]:[]);
   else if(me.foot)L=[['KeyQ','Сесть'],['KeyE',eL||'Войти'],['ShiftLeft','Бег'],['Digit1',me.item===1?'Убрать':'Камера'],['KeyF','Фото'],['KeyC','Вид'],['KeyR',me.rec?'Стоп':'Запись'],['KeyL',me.live?'Стоп эфир':'Эфир'],['Digit3','Дрон'],['KeyH','Аптечка']];
-  else L=[['KeyE',me.dep?'Поднять':'Якоря'],['KeyF','Зонд'],['Space','Ручник'],['KeyQ','Выйти'],['KeyR','Забрать'],['KeyL','Фары'],['KeyC','Вид'],['KeyG','Гараж'],['KeyJ','Ремонт'],['KeyK','Тип зонда']].concat(hasRadarCar()?[['KeyY',me.radOn===false?'Радар вкл':'Радар выкл']]:[]);
+  else L=[...((VEH.find(v=>v.id===S.cur)||{}).nodep?[]:[['KeyE',me.dep?'Поднять':'Якоря']]),['KeyF','Зонд'],['Space','Ручник'],['KeyQ','Выйти'],['KeyR','Забрать'],['KeyL','Фары'],['KeyC','Вид'],['KeyG','Гараж'],['KeyJ','Ремонт'],['KeyK','Тип зонда']].concat(hasRadarCar()?[['KeyY',me.radOn===false?'Радар вкл':'Радар выкл']]:[]);
   const sig=L.map(x=>x.join(':')).join('|');if(sig===mobSig)return;mobSig=sig;
   const MAXV=5,xs=L.length>MAXV+1;$('mbtns').classList.toggle('more',mbMore&&xs);
   $('mbtns').innerHTML=L.map(([k,n],i)=>`<button data-k="${k}" class="${HOLD.has(k)?'hold':''}${xs&&i>=MAXV?' xtra':''}">${esc(n)}</button>`).join('')+(xs?`<button class="mm" id="mbM" aria-label="Ещё">${mbMore?'×':'⋯'}</button>`:'');
