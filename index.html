@@ -131,6 +131,7 @@ body.cine #top,body.cine #bottom,body.cine #mapwrap,body.cine #chat,body.cine #i
 .err{color:#ff8f8f!important;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 #mob{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
 body.mobile.playing #mob{display:block}
+#joyz{position:absolute;left:0;bottom:0;width:42%;height:64%;pointer-events:auto;touch-action:none}#joy.float{transition:none;opacity:.95}#joy{transition:left .15s,top .15s,opacity .2s}
 #joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:22px;width:150px;height:150px;border-radius:50%;background:rgba(20,40,36,.45);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,122,26,.75);box-shadow:0 2px 10px rgba(0,0,0,.4)}
 #mbtns{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:18px;display:grid;grid-template-columns:repeat(5,58px);gap:8px;pointer-events:auto}
@@ -216,7 +217,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.6</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.7</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -293,7 +294,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 <div id="tablist" class="hide"></div>
 <div id="bigrad" class="hide"><canvas id="bigmap" width="1000" height="1000"></canvas><div class="row"><button id="rsMy" class="acc">📡 Мой радар</button><button id="rsCity">🏙 Городской KQUI</button><span id="bigl" style="color:var(--dim)"></span><button data-z="1200">Близко</button><button data-z="2400">Средне</button><button data-z="6600">Вся карта</button><button class="acc" id="bigclose">Закрыть (M)</button></div></div>
 <div id="rotate"><div>📱↻<br>Поверни телефон горизонтально</div></div>
-<div id="mob"><div id="joy"><div id="knob"></div></div>
+<div id="mob"><div id="joyz"></div><div id="joy"><div id="knob"></div></div>
 <div id="mtop"><button data-k="Escape" aria-label="Меню" class="ess">☰</button><button data-k="KeyM" aria-label="Радар" class="ess">📡</button><button data-k="Enter" aria-label="Чат" class="ess">💬</button><button id="mMore" aria-label="Ещё кнопки" class="ess">⋯</button><button data-k="KeyT" aria-label="Телефон">📱</button><button id="mFS2" aria-label="Весь экран">⛶</button><button id="mPl" aria-label="Игроки">👥</button><button data-k="KeyV" aria-label="Голос" id="mV">🎤</button><button data-k="KeyN" aria-label="Музыка">🎵</button><button data-k="ControlLeft" aria-label="Режим камеры">🎥</button><button data-k="KeyG" aria-label="Гараж">🏠</button><button data-k="KeyP" aria-label="Прогноз">📋</button></div>
 <div id="mbtns"></div></div>
 <div id="touch"><div><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div><button data-k="KeyQ">Q</button><button data-k="KeyL">L</button><button data-k="KeyE">E</button><button data-k="KeyF">F</button><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button></div></div>
@@ -1530,7 +1531,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.6';
+const GAME_V='8.7';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1737,7 +1738,7 @@ function adm(a,arg,arg2){
   if(a==='del'){if(needHost())return;W.tor=null;W.xt=[];if(W.storm){W.storm.next=60+Math.random()*30;W.storm.sg='sc'}toast('Все торнадо удалены')}
   if(a==='ev'){if(!runEvent(String(arg),+arg2||0,admPos))sysChat('Ивенты: '+Object.keys(EVS).join(', '));else if(!admBypass)toast('Ивент: '+EVS[arg].n)}
   if(a==='day'){if(needHost())return;newDay(W.day.n+1,(W.day.seed*48271+11)%2147483647)}
-  if(a==='risk'){if(needHost())return;const ri=clamp(Math.round(+arg||0),0,4);newDay(W.day.n,W.day.seed+Math.floor(Math.random()*9999),ri);toast('Риск дня: '+RISK[ri].n)}
+  if(a==='risk'){if(needHost())return;const ri=clamp(Math.round(+arg||0),0,4);newDay(W.day.n,W.day.seed+Math.floor(Math.random()*9999),ri,true);toast('Риск дня: '+RISK[ri].n)}
   if(a==='heal'){me.hp=me.stats.hp;me.fhp=PUP().hp;toast('Здоровье и машина как новые')}
   if(a==='fly'){me.fly=!me.fly;me.vy=0;toast(me.fly?'Полёт включён: Пробел вверх, Shift вниз':'Полёт выключен')}
   if(a==='god'){me.god=!me.god;toast(me.god?'Бессмертие включено':'Бессмертие выключено')}
@@ -1930,14 +1931,14 @@ function playerStep(dt){
   if(me.inside&&me.inside.garage){me.sp=0;me.hp=st.hp;me.wind=0;return}
   const road=onRoad(me.x,me.z);const top=st.spd*(road?1:.55)*me.speedMul;
   const drive=!me.foot;
-  const joyOn=MOB&&Math.hypot(joyV.x,joyV.y)>.12;const thr=drive?(joyOn&&!keys.KeyW&&!keys.KeyS?clamp(-joyV.y*1.25,-1,1)*(Math.abs(joyV.y)>.18?1:0):(K('KeyW','ArrowUp')?1:K('KeyS','ArrowDown')?-1:0)):0;const hand=drive&&K('Space');
+  const joyOn=MOB&&Math.hypot(joyV.x,joyV.y)>.12;const thr=drive?(joyOn&&!keys.KeyW&&!keys.KeyS?(joyV.y<-.16?clamp((-joyV.y-.1)*1.35,0,1):joyV.y>.38?-clamp((joyV.y-.3)*1.6,0,1):0):(K('KeyW','ArrowUp')?1:K('KeyS','ArrowDown')?-1:0)):0;const hand=drive&&K('Space');
   const prev=me.sp;me.brake=false;
   if(me.fly&&drive){me.dep=false;const v=K('Space')?1:K('ShiftLeft','ShiftRight')?-1:0;me.y=Math.max(0,me.y+v*dt*25);me.vy=0}
   if(!me.dep){
     if(thr>0)me.sp+=dt*(me.sp<0?32:13)*me.speedMul;else if(thr<0){me.sp-=dt*(me.sp>0?32:9);if(me.sp>0)me.brake=true}else me.sp*=Math.pow(road||me.fly?.75:.45,dt);
     if(hand&&!me.fly){me.sp*=Math.pow(.05,dt);me.brake=true}
     me.sp=clamp(me.sp,-12,top+2);if(me.sp>top)me.sp-=dt*20;
-    const steerIn=drive?(joyOn?clamp(-joyV.x*1.3,-1,1)*(Math.abs(joyV.x)>.08?1:0):(K('KeyA','ArrowLeft')?1:0)-(K('KeyD','ArrowRight')?1:0)):0;
+    const steerIn=drive?(joyOn?(Math.abs(joyV.x)>.08?-Math.sign(joyV.x)*clamp(Math.pow((Math.abs(joyV.x)-.08)/.8,1.35)*1.15,0,1):0):(K('KeyA','ArrowLeft')?1:0)-(K('KeyD','ArrowRight')?1:0)):0;
     me.steer+=(steerIn*.55-me.steer)*Math.min(1,dt*6);
     const wet=inLake(me.x,me.z,-2)&&me.y<1;if(wet){me.sp=clamp(me.sp,-3,6);me.sp*=Math.pow(.5,dt);if(!me.wetSaid){me.wetSaid=1;toast('Машина в воде! Тут не проехать быстро','bad')}if(Math.random()<dt*4)splash(me.x,me.z)}else me.wetSaid=0;
     const drift=hand&&Math.abs(me.sp)>9;me.h+=me.steer*dt*Math.min(2.2,Math.abs(me.sp)/5)*Math.sign(me.sp||1)*(1/(1+Math.abs(me.sp)/40))*(drift?1.9:1);
@@ -2807,8 +2808,13 @@ const fakeEv=c=>({code:c,key:c,target:document.body,repeat:false,preventDefault(
 {const joy=$('joy'),knob=$('knob');let pid=null;
   const setK=(x,y)=>{joyV.x=x;joyV.y=y;if(y<-.6&&started&&me.inside&&me.inside.garage&&!me.foot)exitGarage();const car=started&&!me.foot&&!me.inside;keys.KeyW=!car&&y<-.3;keys.KeyS=!car&&y>.35;keys.KeyA=!car&&x<-.3;keys.KeyD=!car&&x>.3;knob.style.transform=`translate(${x*48}px,${y*48}px)`};
   const mv=e=>{const r=joy.getBoundingClientRect();let x=(e.clientX-(r.left+r.width/2))/(r.width/2),y=(e.clientY-(r.top+r.height/2))/(r.height/2);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}setK(x,y)};
-  joy.addEventListener('pointerdown',e=>{pid=e.pointerId;try{joy.setPointerCapture(pid)}catch(er){}mv(e);e.preventDefault()});
+  joy.addEventListener('pointerdown',e=>{if(pid!==null)return;pid=e.pointerId;try{joy.setPointerCapture(pid)}catch(er){}mv(e);e.preventDefault()});
   joy.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e)});
+  // floating joystick: touching anywhere in the lower-left area moves the stick under the finger
+  const jz=$('joyz');let zid=null;
+  jz.addEventListener('pointerdown',e=>{if(pid!==null||zid!==null)return;zid=e.pointerId;try{jz.setPointerCapture(zid)}catch(er){}const w=joy.offsetWidth||112;joy.classList.add('float');joy.style.left=Math.max(4,e.clientX-w/2)+'px';joy.style.top=Math.max(4,e.clientY-w/2)+'px';joy.style.bottom='auto';setK(0,0);vib(8);e.preventDefault()});
+  jz.addEventListener('pointermove',e=>{if(e.pointerId===zid)mv(e)});
+  const zup=e=>{if(e.pointerId!==zid)return;zid=null;setK(0,0);joy.classList.remove('float');joy.style.left=joy.style.top=joy.style.bottom=''};jz.addEventListener('pointerup',zup);jz.addEventListener('pointercancel',zup);
   const up=e=>{if(e.pointerId!==pid)return;pid=null;setK(0,0)};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up);}
 const HOLD=new Set(['Space','ShiftLeft','KeyW','KeyS','DroneUp','DroneDn']);
 const MHELD=new Map();
