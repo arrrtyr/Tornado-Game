@@ -216,7 +216,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.1</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.2</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -800,6 +800,23 @@ function makeCar(body,color,stripe,radar,skin){
   // beams
   const beamM=new THREE.MeshBasicMaterial({color:'#fff3cf',transparent:true,opacity:.05,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
   const beams=new THREE.Group();lamps.forEach(p=>{const c=new THREE.Mesh(new THREE.ConeGeometry(5,34,20,1,true),beamM);c.rotation.x=-Math.PI/2;c.position.set(p.x,p.y,p.z+17);beams.add(c)});beams.visible=false;bodyG.add(beams);root.userData.beams=beams;
+  // v8.2 detail pass: exhausts, mudflaps, arch trims, handles, wipers, roof strobes
+  {const topAt=z=>{let y=0;const T=D.top;for(let k=0;k<T.length-1;k++){const [z0,y0]=T[k],[z1,y1]=T[k+1];if((z-z0)*(z-z1)<=0&&z0!==z1)y=Math.max(y,y0+(y1-y0)*(z-z0)/(z1-z0))}return y};
+   const rubM=std('#0e0e0e',{roughness:.95});
+   // exhaust pipes
+   const exN=D.armor||D.truck?2:1;for(let i=0;i<exN;i++){const x=exN===1?-D.W*.28:(i?1:-1)*D.W*.3;const e=cyl(.07,.07,.34,chromeM,x,D.yb+.12,-D.L/2-.06,10);e.rotation.x=Math.PI/2;bodyG.add(e);const h=cyl(.045,.045,.02,darkM,x,D.yb+.12,-D.L/2-.23,10);h.rotation.x=Math.PI/2;bodyG.add(h)}
+   root.userData.exhaust=new THREE.Vector3(exN===1?-D.W*.28:D.W*.3,D.yb+.12,-D.L/2-.3);
+   // mudflaps behind rear wheels + arch trims over every wheel
+   const rz=D.wb[D.wb.length-1];[-1,1].forEach(sd=>{bodyG.add(box(D.tw+.1,.36,.035,rubM,sd*(D.W/2-D.tw/2+.02),D.r*.85,rz-D.r-.12));
+     D.wb.forEach(wz=>{const t=new THREE.Mesh(new THREE.TorusGeometry(D.r+.1,.05,6,14,Math.PI),D.armor?steelM:rubM);t.position.set(sd*(D.W/2+.025),D.r,wz);t.rotation.y=Math.PI/2;bodyG.add(t)})});
+   // door handles (cars, pickups, vans)
+   if(!D.armor&&!D.truck){const gy=Math.min(...D.glass.map(p=>p[1]))-.2;const z0=D.glass[0][0]-.55,z1=D.glass[D.glass.length-1][0]+.35;[-1,1].forEach(sd=>[z0,(z0+z1)/2-.1].forEach(z=>{if(z<D.L/2-.8&&z>-D.L/2+.8)bodyG.add(box(.04,.05,.24,chromeM,sd*(D.W/2+.015),gy,z))}))}
+   // wipers on the windshield base
+   {const [gz,gy]=D.glass[0];[-.34,.34].forEach(x=>{const w=box(D.W*.34,.025,.03,darkM,x,gy+.05,gz-.03);w.rotation.z=x<0?.12:-.12;bodyG.add(w)})}
+   // roof strobes on interceptors
+   if(D.armor||body==='pickup'){const z=D.armor?-.2:-.1,y=topAt(z);if(y>0){const sM1=new THREE.MeshStandardMaterial({color:'#ff9d1a',emissive:'#ff8800',emissiveIntensity:.05,roughness:.3}),sM2=sM1.clone();
+     bodyG.add(box(D.W*.62,.08,.32,darkM,0,y+.05,z));const l1=box(D.W*.22,.13,.26,sM1,-D.W*.2,y+.15,z),l2=box(D.W*.22,.13,.26,sM2,D.W*.2,y+.15,z);bodyG.add(l1,l2);root.userData.strobe=[sM1,sM2]}}
+  }
   root.userData.body=bodyG;root.userData.D=D;
   return root;
 }
@@ -1457,7 +1474,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.1';
+const GAME_V='8.2';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1801,7 +1818,9 @@ function playerStep(dt){
     const wet=inLake(me.x,me.z,-2)&&me.y<1;if(wet){me.sp=clamp(me.sp,-3,6);me.sp*=Math.pow(.5,dt);if(!me.wetSaid){me.wetSaid=1;toast('Машина в воде! Тут не проехать быстро','bad')}if(Math.random()<dt*4)splash(me.x,me.z)}else me.wetSaid=0;
     const drift=hand&&Math.abs(me.sp)>9;me.h+=me.steer*dt*Math.min(2.2,Math.abs(me.sp)/5)*Math.sign(me.sp||1)*(1/(1+Math.abs(me.sp)/40))*(drift?1.9:1);
     if(me.vh==null)me.vh=me.h;let dh=me.h-me.vh;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const grip=drift?1.1:road?9:((CARDEF[st.body]||{}).off?6:3.5);me.vh+=dh*Math.min(1,dt*grip);me.slip=dh;
-    me.x+=Math.sin(me.vh)*me.sp*dt;me.z+=Math.cos(me.vh)*me.sp*dt;if(drift&&Math.abs(dh)>.25&&Math.random()<dt*10)splash(me.x,me.z,'#bdb5a6');
+    me.x+=Math.sin(me.vh)*me.sp*dt;me.z+=Math.cos(me.vh)*me.sp*dt;
+    if(me.car&&me.car.userData.exhaust&&thr>0&&Math.abs(me.sp)<16&&Math.random()<dt*12){const e=me.car.localToWorld(me.car.userData.exhaust.clone());puff(e.x,e.y,e.z,'#9a9a9a',-Math.sin(me.h)*1.5,-Math.cos(me.h)*1.5,.35)}
+    if(drift&&Math.random()<dt*16){const bz=-(me.car?me.car.userData.D.L*.35:1.6);[-1,1].forEach(sd=>{const lx=sd*(me.car?me.car.userData.D.W/2:1);puff(me.x+Math.sin(me.h)*bz+Math.cos(me.h)*lx,.25,me.z+Math.cos(me.h)*bz-Math.sin(me.h)*lx,'#d8d8d8',0,0,.5)})}if(drift&&Math.abs(dh)>.25&&Math.random()<dt*10)splash(me.x,me.z,'#bdb5a6');
   }else{me.sp=0;const was=me.depT;me.depT=Math.min(1,me.depT+dt/Math.max(.3,st.dep||3));if(was<1&&me.depT>=1)toast('Деплой завершён: якоря держат на полную')}
   const acc=(me.sp-prev)/Math.max(dt,1e-3);me.pitch+=((-acc*.006)-me.pitch)*Math.min(1,dt*5);me.roll+=((me.steer*me.sp*.006+(me.slip||0)*.15)-me.roll)*Math.min(1,dt*5);if(!onRoad(me.x,me.z)&&me.y<.2&&Math.abs(me.sp)>4){const b=Math.min(.012,Math.abs(me.sp)*.0005)*((CARDEF[me.stats.body]||{}).off?.5:1);me.pitch+=Math.sin(time*7)*b*dt*8;me.roll+=Math.cos(time*5.3)*b*.6*dt*8}if(me.y>2&&!me.fly){me.roll+=dt*2.5*Math.sign(me.push.x||1);me.pitch+=dt*1.3}else if(me.y<=.01&&Math.abs(me.roll)>.6){me.roll*=.5;me.pitch*=.5}
   if(me.y<3&&!me.fly&&Math.abs(me.sp)>2)smallCrash(st);
@@ -2258,6 +2277,7 @@ function updateCarVis(car,o,dt){
   const spinA=(o.sp||0)*dt/u.D.r;
   u.wheels.forEach(w=>{w.spin.rotation.x+=spinA;if(w.front)w.piv.rotation.y=(o.steer||0)*.9});
   if(u.sw)u.sw.rotation.z=-(o.steer||0)*2.5;
+  if(u.strobe){const ph=Math.floor(performance.now()/180)%4;const on=!!o.lights;u.strobe[0].emissiveIntensity=on?(ph===0||ph===2?2.4:.05):.05;u.strobe[1].emissiveIntensity=on?(ph===1||ph===3?2.4:.05):.05}
   u.spikes.visible=dk>.01;u.spikes.position.y=(1-dk)*.95;u.spikes.children.forEach(l=>{l.rotation.y+=dk<1&&dk>0?dt*6:0});
   if(u.dish){const on=o.ro!==false&&o.dep;u.dsp=(u.dsp||0)+((on?3:0)-(u.dsp||0))*Math.min(1,dt*1.5);u.dish.rotation.y+=dt*u.dsp}
   setLights(car,!!o.lights,!!o.brake);
@@ -2472,6 +2492,9 @@ applyQuality();
 let shake=0,crashCD=0;const flying=[];
 const debrisM=std('#8a7a68',{roughness:.9}),debrisMs=[debrisM,std('#6b4f3a',{roughness:.9}),std('#d8d0bd',{roughness:.8}),std('#3e4448',{roughness:.7})];
 const splM=new THREE.MeshBasicMaterial({color:'#cfe6f2',transparent:true,opacity:.7});
+const PUFFG=new THREE.SphereGeometry(.22,6,4);const puffs=[];
+function puff(x,y,z,col,vx,vz,o0=.45){if(puffs.length>70)return;const m=new THREE.Mesh(PUFFG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o0,depthWrite:false}));m.position.set(x,y,z);scene.add(m);puffs.push({m,t:0,vx,vz,o0})}
+function puffStep(dt){for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.t+=dt;p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;p.m.position.y+=dt*.7;const k=1+p.t*3;p.m.scale.set(k,k,k);p.m.material.opacity=p.o0*Math.max(0,1-p.t/1.2);if(p.t>1.2){scene.remove(p.m);p.m.material.dispose();puffs.splice(i,1)}}}
 function splash(x,z,col){if(flying.length>240)return;const m=new THREE.Mesh(new THREE.SphereGeometry(.25,6,4),col?new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6}):splM);m.position.set(x+(Math.random()-.5)*2,.3,z+(Math.random()-.5)*2);scene.add(m);flying.push({m,vx:(Math.random()-.5)*4,vy:3+Math.random()*3,vz:(Math.random()-.5)*4,t:.8})}
 const UBOX=new THREE.BoxGeometry(1,1,1);
 function dbox(w,h,d,mat,x,y,z){const m=new THREE.Mesh(UBOX,mat);m.scale.set(w,h,d);m.position.set(x,y,z);return m}
@@ -2713,6 +2736,7 @@ function loop(now){
   stageEvents();
   if(started)playerStep(dt);
   photoCD=Math.max(0,photoCD-dt);
+  puffStep(dt);
   updateCarVis(me.car,{x:me.x,y:me.y,z:me.z,h:me.h,sp:me.sp,steer:me.steer,dep:me.dep?me.depT:0,ro:me.radOn!==false,lights:me.lights,brake:me.brake,pitch:me.pitch,roll:me.roll},dt);
   if(me.y>.5&&!me.fly){me.car.rotation.z=Math.sin(time*5)*.6;me.car.rotation.x=Math.cos(time*4)*.4}else{me.car.rotation.z=0;me.car.rotation.x=0}
   if(me.wrecked>0&&!me.foot)me.car.rotation.z=Math.PI;
