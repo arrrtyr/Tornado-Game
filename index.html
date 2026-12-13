@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Торнадо 3D"><meta name="theme-color" content="#0d1515">
 <title>Охотники за Торнадо 3D</title>
 <meta name="claude:search" content="Охотники за Торнадо 3D: 3D-игра про охоту за торнадо в браузере, по сети с друзьями по коду сервера, до 10 игроков со своими базами. Игрок ездит на перехватчиках и радарных машинах, выходит пешком, фотографирует и снимает торнадо, смотрит трансляции друзей в телефоне, ставит зонды и зарабатывает монеты. Есть прогноз погоды с CAPE и риском, гараж, улучшения и админ-команды. Жанр: storm chasing.">
@@ -216,7 +216,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 7.8</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -1402,7 +1402,7 @@ const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
 const params=new URLSearchParams(location.search);
 const streamCv=document.createElement('canvas');streamCv.width=256;streamCv.height=144;const streamCtx=streamCv.getContext('2d');
-const net={owners:new Set(),mode:'solo',isHost:true,admin:true,code:'',myId:'me',room:null,peer:null,conns:new Map(),hostConn:null,lastW:null,acc:0,frAcc:0,myChat:null,creator:false,watchers:new Map(),myWatch:null,pend:new Map(),names:new Map(),admins:new Set(),
+const net={owners:new Set(),stAt:new Map(),lastWAt:0,lost:false,rejoinN:0,ping:0,mode:'solo',isHost:true,admin:true,code:'',myId:'me',room:null,peer:null,conns:new Map(),hostConn:null,lastW:null,acc:0,frAcc:0,myChat:null,creator:false,watchers:new Map(),myWatch:null,pend:new Map(),names:new Map(),admins:new Set(),
   myState(){const s={n:S.name||'Игрок',c:S.color,b:me.stats.body,v:S.cur,rd:me.stats.radar||'',ro:me.radOn===false?0:1,x:Math.round(me.x*10)/10,z:Math.round(me.z*10)/10,h:Math.round(me.h*100)/100,y:Math.round(me.y*10)/10,d:me.dep?1:0,L:me.lights?1:0,st:Math.round(me.steer*100)/100,sp:Math.round(me.sp*10)/10,
     p:me.probes.map(p=>[Math.round(p.x),Math.round(p.z),p.t])};
     if(me.foot){s.fo=1;s.fx=Math.round(me.fx*10)/10;s.fz=Math.round(me.fz*10)/10;s.fh=Math.round(me.fh*100)/100;s.fy=Math.round(me.fy*10)/10;s.it=me.item;s.wk=Math.abs(me.fsp||0)>.5?1:0}
@@ -1425,9 +1425,13 @@ const net={owners:new Set(),mode:'solo',isHost:true,admin:true,code:'',myId:'me'
     }
     if(this.mode==='room'&&this.room){const pr=Object.assign({g:1},st);if(joinPwH)pr.sp=joinPwH;if(me.live&&net.roomFrame)pr.fr=net.roomFrame;if(this.myChat)pr.m=this.myChat;if(this.creator)pr.cr=1;pr.w=this.isHost?worldPacket():null;this.room.presence(pr).catch(()=>{})}
     const now=performance.now();for(const [id,o] of others)if(now-o.seen>15000)removeOther(id,true);
+    if(this.mode==='peer'&&this.isHost){for(const [id,c] of this.conns){const t=this.stAt.get(id);if(t==null){this.stAt.set(id,now);continue}if(now-t>12000){this.stAt.delete(id);try{c.send({t:'bye2'})}catch(e){}try{c.close()}catch(e){}this.conns.delete(id);const o=others.get(id);sysChat((o?o.n:'Игрок')+' потерял связь');removeOther(id,true)}}}
+    if(this.mode==='peer'&&!this.isHost&&started){const gap=now-this.lastWAt;
+      if(gap>7000&&!this.lost){this.lost=true;toast('Связь с сервером пропала. Переподключаюсь…','bad');netRejoin()}
+      if(this.hostConn&&this.hostConn.open&&(!this.pgAt||now-this.pgAt>3000)){this.pgAt=now;try{this.hostConn.send({t:'pg',k:now})}catch(e){}}}
   },
   disconnect(){this.pendCode='';this.sv=null;this.svName='';joinPwH='';roomDeny=[];try{if(this.peer)this.peer.destroy()}catch(e){}try{if(this.room)this.room.leave()}catch(e){}
-    voiceStop(true);this.peer=null;this.room=null;this.hostConn=null;this.conns.clear();this.pend.clear();this.names.clear();this.admins.clear();this.owners.clear();W.admN=admLoad();this.watchers.clear();this.myWatch=null;for(const id of [...others.keys()])removeOther(id,false);
+    voiceStop(true);this.peer=null;this.room=null;this.hostConn=null;this.conns.clear();this.pend.clear();this.names.clear();this.admins.clear();this.owners.clear();this.stAt.clear();this.lost=false;W.admN=admLoad();this.watchers.clear();this.myWatch=null;for(const id of [...others.keys()])removeOther(id,false);
     this.mode='solo';this.isHost=true;this.admin=true;this.myId='me';this.code='';this.creator=false;W.slots={};me.slot=0;W.ban=[];W.kick=[];W.gifts=[];refreshAdminBtn()},
   leave(why){this.disconnect();spawnAtBase();banner(why||'Отключено','Продолжаешь играть один');sysChat(why||'Отключено от сервера')}
 };
@@ -1452,6 +1456,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
+const GAME_V='7.8';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1487,7 +1492,8 @@ async function hostServer(code,onState){roomDeny=[];
     conn.on('data',m=>{if(!m||typeof m!=='object'||W.ban.includes(conn.peer))return;
       if(m.t==='hi'&&net.pend.get(conn.peer)===conn){hostHello(conn,m);return}
       if(!net.conns.has(conn.peer))return;
-      if(m.t==='st')upsertOther(conn.peer,m.s);
+      if(m.t==='st'){upsertOther(conn.peer,m.s);net.stAt.set(conn.peer,performance.now())}
+      if(m.t==='pg'){try{conn.send({t:'pg',k:m.k})}catch(e){}}
       if(m.t==='chat'&&typeof m.s==='string'){const o=others.get(conn.peer);const n=net.names.get(conn.peer)||(o?o.n:'Игрок'),c=o?o.c:'#cccccc';addChat(n,m.s.slice(0,120),c);net.broadcast({t:'chat',n,c,s:m.s.slice(0,120)},conn.peer);chatIn(conn.peer,n,m.s)}
       if(m.t==='adm'&&net.admins.has(conn.peer)){admBypass=true;admOwn=net.owners.has(conn.peer);admPos=isFinite(m.px)&&isFinite(m.pz)?{x:+m.px,z:+m.pz}:null;try{const tg=typeof m.id==='string'?others.get(m.id):null;adm(String(m.a),tg||(m.arg==null?undefined:m.arg),m.arg2==null?undefined:m.arg2)}finally{admBypass=false;admPos=null;admOwn=false}return}
       if(m.t==='watch')net.setWatch(conn.peer,typeof m.id==='string'?m.id:null);
@@ -1497,6 +1503,11 @@ async function hostServer(code,onState){roomDeny=[];
   });
   p.on('disconnected',()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}});
 }
+let rejoinBusy=false;
+function netRejoin(){if(rejoinBusy||!net.code)return;rejoinBusy=true;const code=net.code,pw=joinPwH;net.rejoinN++;
+  if(net.rejoinN>4){rejoinBusy=false;net.leave('Не получилось вернуться на сервер '+code+'. Зайди по коду ещё раз.');return}
+  try{if(net.peer)net.peer.destroy()}catch(e){}net.peer=null;net.hostConn=null;
+  setTimeout(()=>{joinPwH=pw;joinServer(code,st=>{rejoinBusy=false;if(st==='ok'){net.rejoinN=0;net.lost=false;toast('Снова на сервере '+code)}else{net.leave(String(st).length>3?st:'Сервер '+code+' недоступен')}})},800)}
 async function joinServer(code,onState){
   const rm=await claudeRoom();if(rm){try{await useRoom(rm,code,false);await new Promise(r=>setTimeout(r,1800));if([...others.values()].some(o=>o.n.toLowerCase()===S.name.toLowerCase())){net.disconnect();onState('Ник «'+S.name+'» уже занят на этом сервере. Смени ник.');return}onState('ok')}catch(e){onState('Не удалось войти в комнату')}return}
   try{await loadPeerJS()}catch(e){onState('Не удалось загрузить сетевой модуль. Проверь интернет.');return}
@@ -1504,17 +1515,19 @@ async function joinServer(code,onState){
   const to=setTimeout(()=>{if(!ok){onState('Сервер не отвечает. Проверь код.');try{p.destroy()}catch(e){}}},25000);
   p.on('call',onVoiceCall);
   p.on('open',id=>{net.myId=id;const c=p.connect(PFX+code.toLowerCase(),{reliable:true});net.hostConn=c;
-    c.on('open',()=>{try{c.send({t:'hi',n:S.name,ph:myPH(),v:6,sp:joinPwH,an:amOwner()?(S.admN||[]):undefined})}catch(e){}});
+    c.on('open',()=>{try{c.send({t:'hi',n:S.name,ph:myPH(),v:6,gv:GAME_V,sp:joinPwH,an:amOwner()?(S.admN||[]):undefined})}catch(e){}});
     c.on('data',m=>{if(!m||typeof m!=='object')return;
-      if(m.t==='ok'&&!ok){ok=true;clearTimeout(to);net.mode='peer';net.isHost=false;net.admin=false;net.code=code;onState('ok');return}
-      if(m.t==='deny'){ok=true;clearTimeout(to);const why=String(m.why||'');net.disconnect();if(why==='spw'){onState('spw');return}onState(why==='taken'?'Ник «'+S.name+'» уже занят на этом сервере. Смени ник в главном меню.':why==='pw'?'Ник «'+S.name+'» на этом сервере зарегистрирован с другим паролем.':why==='ban'?'Ты забанен на этом сервере.':'Сервер не пустил тебя');return}
-      if(m.t==='w'){net.lastW=m.w;if(m.w&&m.w.sv)net.svName=String(m.w.sv).slice(0,24);if(m.ps&&typeof m.ps==='object'){const seen=new Set();for(const id in m.ps){if(id===net.myId)continue;seen.add(id);upsertOther(id,m.ps[id])}for(const id of [...others.keys()])if(!seen.has(id))removeOther(id,true)}}
+      if(m.t==='ok'&&!ok){ok=true;clearTimeout(to);net.mode='peer';net.isHost=false;net.admin=false;net.code=code;net.lastWAt=performance.now();onState('ok');return}
+      if(m.t==='deny'){ok=true;clearTimeout(to);const why=String(m.why||'');net.disconnect();if(why==='spw'){onState('spw');return}onState(why==='taken'?'Ник «'+S.name+'» уже занят на этом сервере. Смени ник в главном меню.':why==='pw'?'Ник «'+S.name+'» на этом сервере зарегистрирован с другим паролем.':why==='ban'?'Ты забанен на этом сервере.':why.startsWith('ver:')?'У сервера другая версия игры ('+why.slice(4)+', у тебя '+GAME_V+'). Обновите страницу оба: на ПК Ctrl+F5, на телефоне закрой и открой сайт заново.':'Сервер не пустил тебя');return}
+      if(m.t==='w'){net.lastW=m.w;net.lastWAt=performance.now();if(net.lost){net.lost=false;toast('Связь с сервером восстановлена')}if(m.w&&m.w.sv)net.svName=String(m.w.sv).slice(0,24);if(m.ps&&typeof m.ps==='object'){const seen=new Set();for(const id in m.ps){if(id===net.myId)continue;seen.add(id);upsertOther(id,m.ps[id])}for(const id of [...others.keys()])if(!seen.has(id))removeOther(id,true)}}
       if(m.t==='chat'&&typeof m.s==='string')addChat(String(m.n||'Игрок').slice(0,16),m.s.slice(0,120),safeCol(m.c));
       if(m.t==='fr'&&typeof m.id==='string')gotFrame(m.id,m.d);
       if(m.t==='sos'&&isAdmin())helpAlert(String(m.id||''),String(m.n||'Игрок').slice(0,16),String(m.s||''));
       if(m.t==='full'){ok=true;clearTimeout(to);net.disconnect();onState('Сервер полный: уже 10 игроков')}
+      if(m.t==='pg'&&isFinite(m.k))net.ping=Math.round(performance.now()-m.k);
+      if(m.t==='bye2'){net.lost=true;netRejoin();return}
       if(m.t==='bye')net.leave('Админ выгнал тебя с сервера')});
-    c.on('close',()=>{if(net.mode==='peer')net.leave('Сервер закрыт')});
+    c.on('close',()=>{if(net.mode==='peer'&&net.hostConn===c){if(started&&net.rejoinN<4){net.lost=true;netRejoin()}else net.leave('Сервер закрыт')}});
   });
   p.on('error',e=>{if(!ok){clearTimeout(to);onState(e.type==='peer-unavailable'?'Сервер с таким кодом не найден':'Ошибка сети: '+(e.type||'неизвестно'))}});
 }
@@ -1522,9 +1535,11 @@ function regGet(){try{return JSON.parse(localStorage.getItem('shtorm-reg-v1'))||
 function regSet(n,ph){if(!n||!ph)return;const r=regGet();const k=n.toLowerCase();if(!r[k]){r[k]=ph;try{localStorage.setItem('shtorm-reg-v1',JSON.stringify(r))}catch(e){}}}
 function hostHello(conn,m){const id=conn.peer;const n=String(m.n||'').slice(0,16).trim(),ph=String(m.ph||'').slice(0,64),k=n.toLowerCase();
   const deny=why=>{try{conn.send({t:'deny',why})}catch(e){}net.pend.delete(id);setTimeout(()=>{try{conn.close()}catch(e){}},500)};
+  if(String(m.gv||'')!==GAME_V)return deny('ver:'+GAME_V);
   if(!n||!nickOk(n))return deny('bad');
   if(W.banN.includes(k))return deny('ban');
   if(net.sv&&net.sv.priv&&String(m.sp||'')!==net.sv.pwh)return deny('spw');
+  {const oldId=[...net.names.entries()].find(([i,x])=>i!==id&&x.toLowerCase()===k);if(oldId){const reg=regGet();const same=isOwnerNick(k)?ownPH(k,ph):(reg[k]===ph);if(same){const oc=net.conns.get(oldId[0]);net.conns.delete(oldId[0]);net.names.delete(oldId[0]);net.stAt.delete(oldId[0]);net.admins.delete(oldId[0]);net.owners.delete(oldId[0]);try{oc&&oc.close()}catch(e){}removeOther(oldId[0],false)}}}
   const taken=k===String(S.name).toLowerCase()||[...net.names.values()].some(x=>x.toLowerCase()===k);if(taken)return deny('taken');
   if(isOwnerNick(k)&&!ownPH(k,ph))return deny('pw');
   if(!isOwnerNick(k)){const reg=regGet();if(reg[k]&&reg[k]!==ph)return deny('pw');regSet(n,ph)}net.pend.delete(id);net.conns.set(id,conn);net.names.set(id,n);
@@ -2443,7 +2458,7 @@ function playRandom(){const pub=lobbyList().filter(l=>!l.p&&l.k<MAXP);if(pub.len
 $('joinGo').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){$('joinState').textContent='Код слишком короткий';return}
   const lb=lobbyFind(code);if(lb&&lb.p&&$('joinPwRow').style.display==='none'){$('joinPwRow').style.display='';$('joinState').textContent='Сервер «'+lb.n+'» приватный. Введи пароль.';$('joinPw').focus();return}
   joinPwH=$('joinPwRow').style.display==='none'?'':pwHash('srv:'+$('joinPw').value);
-  $('joinState').textContent='Подключаюсь… (до 20 секунд)';$('joinGo').disabled=true;
+  $('joinState').textContent='Подключаюсь… (до 20 секунд)';$('joinGo').disabled=true;net.rejoinN=0;
   joinServer(code,st=>{$('joinGo').disabled=false;if(st==='ok')startGame('Ты на сервере '+(net.svName?'«'+net.svName+'» ':'')+code);else{if(st==='spw'){$('joinPwRow').style.display='';st=$('joinPw').value?'Неверный пароль сервера':'Это приватный сервер. Введи пароль.'}$('joinState').textContent=st}})};
 $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinGo').click()});
 applyQuality();
@@ -2614,7 +2629,7 @@ function insideCamera(dt){
 let bigSpan=2400;
 function toggleTabList(){const el=$('tablist');const open=el.classList.contains('hide');el.classList.toggle('hide',!open);if(open)renderTabList()}
 function renderTabList(){const JN={civ:'Гражданский',meteo:'Метеоролог',resc:'Спасатель',chase:'Охотник',load:'Грузчик'};const rows=[[S.name||'Ты',S.color,S.job||'civ',' (ты)'+(isAdmin()?' · админ':'')]];for(const o of others.values())rows.push([o.n,o.c,o.jb||'civ',o.ad?' · админ':'']);
-  $('tablist').innerHTML='<h3>Игроки: '+rows.length+(net.code?' · код '+esc(net.code):'')+'</h3>'+rows.map(([n,c,j,x])=>`<div><i style="background:${safeCol(c)}"></i><b>${esc(n)}</b>${esc(x)}<span>${esc(JN[j]||'Гражданский')}</span></div>`).join('')+'<p style="color:#9aa;margin:8px 0 0">Tab — закрыть · M — радар</p>'}
+  $('tablist').innerHTML='<h3>Игроки: '+rows.length+(net.code?' · код '+esc(net.code):'')+'</h3><div style="color:var(--dim);font-size:12px">версия '+GAME_V+(net.mode==='peer'?(net.isHost?' · ты хост сервера':' · пинг '+(net.lost?'нет связи':net.ping+' мс')):'')+'</div>'+rows.map(([n,c,j,x])=>`<div><i style="background:${safeCol(c)}"></i><b>${esc(n)}</b>${esc(x)}<span>${esc(JN[j]||'Гражданский')}</span></div>`).join('')+'<p style="color:#9aa;margin:8px 0 0">Tab — закрыть · M — радар</p>'}
 function setRadSrc(v){radSrc=v;$('rsMy').classList.toggle('acc',v==='my');$('rsCity').classList.toggle('acc',v==='city')}
 $('rsMy').onclick=()=>setRadSrc('my');$('rsCity').onclick=()=>setRadSrc('city');
 function toggleBigRadar(force){const el=$('bigrad');const open=force===undefined?el.classList.contains('hide'):!!force;el.classList.toggle('hide',!open)}
@@ -2747,7 +2762,7 @@ function loop(now){
   }catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
-if(params.has("debug"))window.__dbg={get seO(){return seOverlay},TREES,runEvent,PICK,SPIN,setRadSrc,camModeSet,cycleCamMode,toggleRadarOn,onRoad,get evs(){return W.evs},get flyingN(){return flying.length},get orbN(){return flying.filter(f=>f.orb).length},hostFlow,voice,interactTarget,interact,enterInside,exitInside,toggleVoice,get inRoom(){return inRoom},HOUSES,BASES,PUP,get ACC(){return ACC},keyDown,me,cam,S,buildMyCar,W,adm,switchCar,toggleFoot,setItem,takePhoto,gallery,thumb,others,net,get AC(){return AC},get Sv(){return S},pickEF,flying,TREES,get W2(){return W},exitGarage,command,SVC,PLACES,RESC,openJob,buyHome,toggleDrone,PEDS,CARS,lobbyList,get inRoomV(){return inRoom},interactTarget,placeKey,svcDoor,enterInside,cargoAct,issueWarn,takePhoto,tornadoInView};
+if(params.has("debug"))window.__dbg={worldPacket,get seO(){return seOverlay},TREES,runEvent,PICK,SPIN,setRadSrc,camModeSet,cycleCamMode,toggleRadarOn,onRoad,get evs(){return W.evs},get flyingN(){return flying.length},get orbN(){return flying.filter(f=>f.orb).length},hostFlow,voice,interactTarget,interact,enterInside,exitInside,toggleVoice,get inRoom(){return inRoom},HOUSES,BASES,PUP,get ACC(){return ACC},keyDown,me,cam,S,buildMyCar,W,adm,switchCar,toggleFoot,setItem,takePhoto,gallery,thumb,others,net,get AC(){return AC},get Sv(){return S},pickEF,flying,TREES,get W2(){return W},exitGarage,command,SVC,PLACES,RESC,openJob,buyHome,toggleDrone,PEDS,CARS,lobbyList,get inRoomV(){return inRoom},interactTarget,placeKey,svcDoor,enterInside,cargoAct,issueWarn,takePhoto,tornadoInView};
 requestAnimationFrame(loop);
 let tickLast=performance.now();
 setInterval(()=>{const now=performance.now();const dt=Math.min(1,(now-tickLast)/1000);tickLast=now;try{if(net.isHost)hostStep(dt);if(net.mode!=='solo')net.step(dt)}catch(e){console.error(e)}},50);
