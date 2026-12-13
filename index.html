@@ -220,7 +220,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.2</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.3</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -759,6 +759,11 @@ function buildScratches(car,list){const u=car.userData;if(!u.scG){u.scG=new THRE
     const y0=D.yb+.22,y1=Math.max(y0+.1,(u.topY?u.topY(z):D.yb+.9)-.14);const g=new THREE.Group();g.position.set(s*(D.W/2+.014),y0+(y1-y0)*yf,z);g.rotation.y=s*Math.PI/2;
     const a=new THREE.Mesh(SCRG,scrM);a.scale.set(ln,.034,1);a.rotation.z=an;const b=new THREE.Mesh(SCRG,scrM2);b.scale.set(ln*.9,.012,1);b.position.y=-.02;b.rotation.z=an;g.add(a,b);
     for(let k=0;k<3;k++){const c=new THREE.Mesh(SCRG,scrM);c.scale.set(ln*(.2+Math.random()*.3),.012,1);c.position.set((Math.random()-.5)*ln*.6,(Math.random()-.5)*.08,0);c.rotation.z=an+(Math.random()-.5)*.3;g.add(c)}u.scG.add(g)})}
+const PREMIUM_INT={ram:1,ram3:1,shell:1,tiv:1,rtruck2:1},DASHT={};
+function dashTex(rad,acc){const k=rad+acc;if(DASHT[k])return DASHT[k];return DASHT[k]=canvasTex(512,64,(g,w,h)=>{g.fillStyle='#14222c';g.fillRect(0,0,w,h);g.strokeStyle='#2c4352';g.lineWidth=3;g.strokeRect(2,2,w-4,h-4);g.strokeStyle=acc;g.lineWidth=5;g.beginPath();g.arc(60,58,42,Math.PI*1.05,Math.PI*1.95);g.stroke();g.fillStyle='#fff';g.font='bold 22px Rubik,sans-serif';g.textAlign='center';g.fillText('88',60,50);g.font='10px Rubik,sans-serif';g.fillText('км/ч',60,62);
+  if(rad){g.fillStyle='#06140a';g.fillRect(150,6,200,52);const cs=['#2ecc40','#ffdc00','#ff851b','#ff4136'];for(let i=0;i<14;i++){g.fillStyle=cs[Math.min(3,i/4|0)];g.globalAlpha=.8;g.beginPath();g.arc(240+i*3,32+Math.sin(i)*6,9-i*.5,0,7);g.fill()}g.globalAlpha=1}
+  else{g.fillStyle='#0d1b2a';g.fillRect(150,6,200,52);g.strokeStyle='#36506b';g.lineWidth=2;for(let x=160;x<350;x+=24){g.beginPath();g.moveTo(x,6);g.lineTo(x,58);g.stroke()}g.fillStyle=acc;g.beginPath();g.moveTo(250,22);g.lineTo(258,40);g.lineTo(242,40);g.fill()}
+  for(let i=0;i<8;i++){g.fillStyle=i<6?acc:'#ff3b3b';g.fillRect(380+i*15,46-i*5,10,8+i*5)}g.fillStyle='#9fe0ff';g.font='12px Rubik,sans-serif';g.textAlign='left';g.fillText('ВЕТЕР',380,14)})}
 function makeCar(body,color,stripe,radar,skin){
   const D=CARDEF[body]||CARDEF.sedan;const root=new THREE.Group(),bodyG=new THREE.Group();root.add(bodyG);
   const paint=skin&&SKINS_CAR[skin]?SKINS_CAR[skin].mat(stripe||'#ff7a1a'):D.armor?std(color,{roughness:.6,metalness:.45,side:THREE.DoubleSide}):new THREE.MeshPhysicalMaterial({color,roughness:.32,metalness:.45,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide});
@@ -783,7 +788,7 @@ function makeCar(body,color,stripe,radar,skin){
    if(best){const {z0,y0,z1,y1}=best;const dz=z1-z0,dy=y1-y0,l=Math.hypot(dz,dy);const th=Math.atan2(dy,-dz);const nzz=Math.sin(th),nyy=Math.cos(th);
      const mz=z0+dz*.5,my=y0+dy*.5;const wW=(D.armor?D.W*.78:D.W*.84);
      const fr=box(wW+.08,.025,l*.9,darkM,0,my+nyy*.082,mz+nzz*.082);fr.rotation.x=th;bodyG.add(fr);
-     const gl=box(wW,.02,l*.8,wsM,0,my+nyy*.1,mz+nzz*.1);gl.rotation.x=th;bodyG.add(gl)}}
+     const gl=box(wW,.02,l*.8,wsM,0,my+nyy*.1,mz+nzz*.1);gl.rotation.x=th;bodyG.add(gl);root.userData.ws=[fr,gl]}}
   root.userData.hl=hlM;root.userData.tl=tlM;
   // glow sprites for lights
   const glowM=new THREE.SpriteMaterial({map:glowTex,color:'#fff4d6',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.9});
@@ -861,8 +866,21 @@ function makeCar(body,color,stripe,radar,skin){
    drv.add(box(.4,.48,.24,shirt,0,0,0));const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),skinM);hd.position.y=.38;drv.add(hd);drv.add(box(.28,.07,.28,std('#2b2b2b',{roughness:.9}),0,.48,0));
    [-1,1].forEach(sd=>{const a=box(.09,.09,.42,shirt,sd*.17,.06,.2);a.rotation.x=-.25;drv.add(a)});
    drv.position.set(dv[0],dv[1]-.18,dv[2]-.22);intG.add(drv);root.userData.drv=drv}
-  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.35,.2),new THREE.MeshBasicMaterial({color:radar?'#3a8bd2':'#38d26b'}));scr.position.set(0,dv[1]+.06,dv[2]+.64);scr.rotation.x=-.4;intG.add(scr);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.35,.2),new THREE.MeshBasicMaterial({color:radar?'#3a8bd2':'#38d26b'}));scr.position.set(0,dv[1]+.06,dv[2]+.64);scr.rotation.set(.4,Math.PI,0);intG.add(scr);
   root.userData.driver=new THREE.Vector3(dv[0],dv[1]+.32,dv[2]-.25);
+  // v9.3: premium interior on top vehicles: bucket seats with harness, roll cage, wide digital dash, ambient LEDs, carbon console, overhead switches
+  if(PREMIUM_INT[body]){const acc=stripe||'#ff7a1a',ledM=new THREE.MeshBasicMaterial({color:acc}),cageM=std('#2a2d30',{metalness:.7,roughness:.35}),carbM=std('#1b1d20',{roughness:.35,metalness:.4}),lthM=std('#2a1f1a',{roughness:.6}),blk=std('#111',{roughness:.8});
+   const y=dv[1],z=dv[2],rY=Math.max(...D.glass.map(p=>p[1]))-.07,fl=y-.6,hw=D.W/2-.22;
+   [-1,1].forEach(sd=>{const sx=sd*dv[0];[-1,1].forEach(b=>{intG.add(box(.08,.55,.16,lthM,sx+b*.25,y-.17,z-.37),box(.08,.12,.5,lthM,sx+b*.25,y-.5,z-.1))});intG.add(box(.035,.6,.006,ledM,sx,y-.2,z-.355));
+     [-.11,.11].forEach(o=>intG.add(box(.05,.6,.02,blk,sx+o,y-.14,z-.33)));intG.add(box(.1,.07,.03,std(acc,{metalness:.6,roughness:.3}),sx,y-.32,z-.31))});
+   const T=(x1,y1,z1,x2,y2,z2)=>{const a=new THREE.Vector3(x1,y1,z1),b=new THREE.Vector3(x2,y2,z2);const m=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,a.distanceTo(b),8),cageM);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());intG.add(m)};
+   const zb=z-.62,zf=z+.45;T(-hw,fl,zb,-hw,rY,zb);T(hw,fl,zb,hw,rY,zb);T(-hw,rY,zb,hw,rY,zb);T(-hw,fl+.2,zb,hw,rY-.05,zb);T(-hw,rY,zb,-hw,rY,zf);T(hw,rY,zb,hw,rY,zf);T(-hw,rY,zf,-hw+.05,y-.25,z+.75);T(hw,rY,zf,hw-.05,y-.25,z+.75);
+   const ds=new THREE.Mesh(new THREE.PlaneGeometry(D.W-.55,.17),new THREE.MeshBasicMaterial({map:dashTex(!!radar,acc)}));ds.position.set(0,y+.13,z+.58);ds.rotation.set(.35,Math.PI,0);intG.add(ds);
+   intG.add(box(D.W-.4,.014,.014,ledM,0,y-.3,z+.64));[-1,1].forEach(sd=>intG.add(box(.014,.014,1.3,ledM,sd*(D.W/2-.2),y-.24,z-.05)));
+   intG.add(box(.22,.24,.85,carbM,0,y-.46,z+.22));const gl=cyl(.012,.012,.16,cageM,0,y-.26,z+.12);intG.add(gl);const kn=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),std(acc,{metalness:.5,roughness:.3}));kn.position.set(0,y-.17,z+.12);intG.add(kn);
+   for(let k=0;k<4;k++){intG.add(box(.03,.02,.04,std('#c62828'),-.06+k*.04,y-.33,z+.42),box(.008,.008,.008,new THREE.MeshBasicMaterial({color:k%2?'#39ff7a':'#ffcc33'}),-.06+k*.04,y-.32,z+.46))}
+   intG.add(box(.42,.035,.3,carbM,0,rY-.03,z+.32));for(let k=0;k<5;k++)intG.add(box(.012,.012,.012,new THREE.MeshBasicMaterial({color:k===2?'#ff3b3b':acc}),-.12+k*.06,rY-.055,z+.38));
+   if(root.userData.sw){const w=root.userData.sw;const hub=box(.09,.09,.03,carbM,0,0,0);const sp1=box(.34,.03,.02,carbM,0,-.02,0),sp2=box(.03,.15,.02,carbM,0,-.09,0),mk=box(.03,.012,.025,ledM,0,.18,0);w.add(hub,sp1,sp2,mk)}}
   // cockpit frame for inside view
   const belt=Math.min(...D.glass.map(p=>p[1])),roofY=Math.max(...D.glass.map(p=>p[1]))+.04,ck=new THREE.Group(),fz0=dv[2]+.95;
   const hoodLen=Math.max(.3,D.L/2-fz0);ck.add(box(D.W-.1,.08,hoodLen,paint,0,belt-.04,fz0+hoodLen/2));
@@ -924,7 +942,7 @@ function makeCar(body,color,stripe,radar,skin){
    // wipers on the windshield base
    {const [gz,gy]=D.glass[0];[-.34,.34].forEach(x=>{const w=box(D.W*.34,.025,.03,darkM,x,gy+.05,gz-.03);w.rotation.z=x<0?.12:-.12;bodyG.add(w)})}
    // roof strobes on interceptors
-   if(D.truck||body==='van'){const [z0,y0]=D.glass[0],[z1,y1]=D.glass[1];const ln=Math.hypot(z1-z0,y1-y0),ang=Math.atan2(z0-z1,y1-y0);const ws=box(D.W*.86,ln*.92,.03,glassM,0,(y0+y1)/2,(z0+z1)/2+.06);ws.rotation.x=-ang;bodyG.add(ws)}
+   if(D.truck||body==='van'){const [z0,y0]=D.glass[0],[z1,y1]=D.glass[1];const ln=Math.hypot(z1-z0,y1-y0),ang=Math.atan2(z0-z1,y1-y0);const ws=box(D.W*.86,ln*.92,.03,glassM,0,(y0+y1)/2,(z0+z1)/2+.06);ws.rotation.x=-ang;bodyG.add(ws);(root.userData.ws=root.userData.ws||[]).push(ws)}
    if(D.truck||body==='van'){const cz=D.glass[0][0]-.15,cy=D.glass[0][1]+.25;[-1,1].forEach(sd=>{bodyG.add(box(.5,.05,.05,darkM,sd*(D.W/2+.25),cy+.25,cz),box(.06,.42,.22,darkM,sd*(D.W/2+.5),cy+.1,cz),box(.02,.36,.18,chromeM,sd*(D.W/2+.53),cy+.1,cz))})}
    if(D.truck){const bz=(D.wb[0]+D.wb[1])/2;[-1,1].forEach(sd=>{bodyG.add(box(.5,.45,1.1,steelM,sd*(D.W/2-.2),D.yb+.1,bz),box(.52,.04,1.12,chromeM,sd*(D.W/2-.2),D.yb+.34,bz))});
      const lx=D.W*.32;for(let k=0;k<5;k++)bodyG.add(box(.5,.04,.04,chromeM,lx,D.yb+.2+k*.25,-D.L/2-.05));[-.22,.22].forEach(dx=>bodyG.add(box(.04,1.25,.04,chromeM,lx+dx,D.yb+.7,-D.L/2-.05)))}
@@ -1617,7 +1635,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='9.2';
+const GAME_V='9.3';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -2073,7 +2091,9 @@ function playerStep(dt){
     if(cc.pw>40&&Math.abs(me.sp)>4)me.h+=Math.sin(time*8.3)*(cc.pw-40)/60*.35*dt*Math.min(1,Math.abs(me.sp)/15);
     // v9: fuel use and dirt
     if(drive&&!me.fly&&!me.god){const f0=cc.f;cc.f=Math.max(0,cc.f-dt*(.025+.15*Math.abs(thr)*Math.min(1,Math.abs(me.sp)/25))*(st.hp>=300?1.2:1)*(1+cc.pe/200));if(f0>20&&cc.f<=20)toast('Бензина 20%. Заправься на АЗС ⛽ (на карте)','bad');if(f0>5&&cc.f<=5)toast('Бензин почти кончился!','bad')}
-    if(wet)cc.d=Math.max(0,cc.d-dt*.1);else if(!road&&Math.abs(me.sp)>3&&me.y<.3)cc.d=Math.min(1,cc.d+dt*Math.min(1.3,Math.abs(me.sp)/28)*.011*(me.stormD<2500?1.8:1));
+    const rainy=!!(W.storm&&W.storm.sg!=='cu'&&me.stormD<1300)||evOn('hail');
+    if(wet)cc.d=Math.max(0,cc.d-dt*.1);else if(!road&&Math.abs(me.sp)>3&&me.y<.3)cc.d=Math.min(1,cc.d+dt*Math.min(1.3,Math.abs(me.sp)/28)*.011);
+    if(rainy&&!wet&&cc.d>0){cc.d=Math.max(0,cc.d-dt*(road||Math.abs(me.sp)<3?.0045:.0025));if(cc.d>.1&&(!me.rainT||time-me.rainT>90)){me.rainT=time;toast('🌧 Дождь понемногу смывает грязь с машины')}}
     if(me.car&&me.car.userData.exhaust&&thr>0&&Math.abs(me.sp)<16&&Math.random()<dt*12){const e=me.car.localToWorld(me.car.userData.exhaust.clone());puff(e.x,e.y,e.z,'#9a9a9a',-Math.sin(me.h)*1.5,-Math.cos(me.h)*1.5,.35)}
     {const hk=me.hp/me.stats.hp;if(me.car&&!me.wrecked&&hk<.4&&Math.random()<dt*(4+(.4-hk)*30)){const D=me.car.userData.D;const e=me.car.localToWorld(new THREE.Vector3(0,(D.yb||.5)+.9,D.L*.36));puff(e.x,e.y,e.z,hk<.2?'#2b2b2b':'#5a5a5a',(Math.random()-.5)*.6,(Math.random()-.5)*.6,hk<.2?.6:.45)}}
     if(drift&&Math.random()<dt*16){const bz=-(me.car?me.car.userData.D.L*.35:1.6);[-1,1].forEach(sd=>{const lx=sd*(me.car?me.car.userData.D.W/2:1);puff(me.x+Math.sin(me.h)*bz+Math.cos(me.h)*lx,.25,me.z+Math.cos(me.h)*bz-Math.sin(me.h)*lx,'#d8d8d8',0,0,.5)})}if(drift&&Math.abs(dh)>.25&&Math.random()<dt*10)splash(me.x,me.z,'#bdb5a6');
@@ -3119,7 +3139,7 @@ function loop(now){
   if(me.foot){me.person.visible=me.cam!==2;updatePerson(me.person,me.fx,me.fy,me.fz,me.fh,Math.abs(me.fsp||0)>.3,me.walkT,me.item)}
   spots.forEach((s,i)=>{s.intensity=me.lights?2.6:0;if(me.lights){const D=me.car.userData.D;me.car.localToWorld(s.position.set((i?1:-1)*D.W*.33,1.0,D.L/2+.2));me.car.localToWorld(s.target.position.set((i?1:-1)*2,0,40))}});
   syncMyProbes();updateOthers(dt);updateTornadoVis(dt);droneVis(dt);updateOtherDrones();if(started){liveStep(dt);jobTick(dt);meteoTick(dt);rescueTick(dt);if(!PEDS.length)initNpc();npcStep(dt);carCargo();placingStep()}
-  { const inside=me.cam===2&&started&&!me.foot;me.car.userData.shell.forEach(m=>m.visible=!inside);me.car.userData.ck.visible=inside; }
+  { const inside=me.cam===2&&started&&!me.foot;me.car.userData.shell.forEach(m=>m.visible=!inside);(me.car.userData.ws||[]).forEach(m=>m.visible=!inside);me.car.userData.ck.visible=inside; }
   const c=me.cam;$('cockpit').style.display=c===2&&started&&!me.foot?'block':'none';
   const t=W.tor;
   const px=me.foot?me.fx:me.x,py=me.foot?me.fy:me.y,pz=me.foot?me.fz:me.z,ph=me.foot?me.fh:me.h;
