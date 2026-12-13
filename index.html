@@ -216,7 +216,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.2</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.3</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -630,6 +630,7 @@ function bodyShape(L,yb,arches,top){const s=new THREE.Shape();s.moveTo(-L/2,yb);
   arches.slice().sort((a,b)=>a[0]-b[0]).forEach(([x,ar])=>{s.lineTo(x-ar,yb);s.absarc(x,yb,ar,Math.PI,0,true)});
   s.lineTo(L/2,yb);top.forEach(p=>s.lineTo(p[0],p[1]));s.closePath();return s}
 function extShape(s,width,mat,bevel=.07){const g=new THREE.ExtrudeGeometry(s,{depth:width-bevel*2,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:3,curveSegments:10});g.translate(0,0,-(width-bevel*2)/2);g.rotateY(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
+const LUGG=new THREE.CylinderGeometry(.06,.06,.06,6);
 function makeWheel(r,w,spokes,offroad){
   const piv=new THREE.Group(),spin=new THREE.Group();piv.add(spin);
   const ty=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,28,1),tyreM);ty.rotation.z=Math.PI/2;ty.castShadow=true;spin.add(ty);
@@ -638,6 +639,7 @@ function makeWheel(r,w,spokes,offroad){
   const rim=new THREE.Mesh(new THREE.CylinderGeometry(r*.6,r*.6,w*.92,20),offroad?std('#2a2a2a',{metalness:.6,roughness:.4}):rimM);rim.rotation.z=Math.PI/2;spin.add(rim);
   for(let i=0;i<spokes;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.06,r*1.15,r*.16),darkM);sp.position.x=w/2;sp.rotation.x=i/spokes*Math.PI;spin.add(sp);const sp2=sp.clone();sp2.position.x=-w/2;spin.add(sp2)}
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(r*.18,r*.18,w+.06,10),chromeM);hub.rotation.z=Math.PI/2;spin.add(hub);
+  for(let i=0;i<5;i++){const a=i/5*6.283;[1,-1].forEach(sd=>{const n=new THREE.Mesh(LUGG,chromeM);n.scale.setScalar(r);n.position.set(sd*(w/2+.035),Math.cos(a)*r*.3,Math.sin(a)*r*.3);n.rotation.z=Math.PI/2;spin.add(n)})}
   return {piv,spin,r};
 }
 
@@ -663,13 +665,13 @@ const CARDEF={
   glass:[[2.2,2.4],[1.7,2.68],[1.4,2.68],[1.9,2.4]],driver:[.55,2.2,1.4]},
  van:{L:5.4,W:2.05,r:.4,tw:.28,wb:[1.75,-1.65],yb:.35,
   top:[[2.7,.6],[2.65,1.05],[2.1,1.35],[1.5,2.3],[-2.65,2.35],[-2.72,.7]],
-  glass:[[2.05,1.38],[1.52,2.25],[1.05,2.25],[1.05,1.38]],driver:[.45,1.35,1.1]},
+  glass:[[2.1,1.38],[1.56,2.26],[1.05,2.26],[1.05,1.38]],driver:[.45,1.35,1.1]},
  rtruck:{L:7.6,W:2.5,r:.55,tw:.42,wb:[2.6,-1.6,-2.8],yb:.5,truck:true,
   top:[[3.8,.8],[3.75,1.6],[3.3,1.9],[2.95,2.9],[1.6,2.95],[1.55,1.45],[-3.8,1.45],[-3.82,.8]],
-  glass:[[3.25,1.92],[2.95,2.85],[2.6,2.85],[2.6,1.92]],driver:[.5,1.95,2.3]},
+  glass:[[3.32,1.92],[2.99,2.86],[2.6,2.86],[2.6,1.92]],driver:[.5,1.95,2.3]},
  rtruck2:{L:8.4,W:2.6,r:.6,tw:.45,wb:[3.0,-1.8,-3.1],yb:.55,truck:true,
   top:[[4.2,.8],[4.15,1.8],[3.9,2.95],[2.3,3.0],[2.25,1.5],[-4.2,1.5],[-4.2,.8]],
-  glass:[[4.05,2.0],[3.92,2.85],[3.6,2.85],[3.6,2.0]],driver:[.55,2.05,3.2]},
+  glass:[[4.13,2.0],[3.94,2.88],[3.6,2.88],[3.6,2.0]],driver:[.55,2.05,3.2]},
 };
 function makeCar(body,color,stripe,radar,skin){
   const D=CARDEF[body]||CARDEF.sedan;const root=new THREE.Group(),bodyG=new THREE.Group();root.add(bodyG);
@@ -814,7 +816,11 @@ function makeCar(body,color,stripe,radar,skin){
    // wipers on the windshield base
    {const [gz,gy]=D.glass[0];[-.34,.34].forEach(x=>{const w=box(D.W*.34,.025,.03,darkM,x,gy+.05,gz-.03);w.rotation.z=x<0?.12:-.12;bodyG.add(w)})}
    // roof strobes on interceptors
-   if(D.armor||body==='pickup'){const z=D.armor?-.2:-.1,y=topAt(z);if(y>0){const sM1=new THREE.MeshStandardMaterial({color:'#ff9d1a',emissive:'#ff8800',emissiveIntensity:.05,roughness:.3}),sM2=sM1.clone();
+   if(D.truck||body==='van'){const [z0,y0]=D.glass[0],[z1,y1]=D.glass[1];const ln=Math.hypot(z1-z0,y1-y0),ang=Math.atan2(z0-z1,y1-y0);const ws=box(D.W*.86,ln*.92,.03,glassM,0,(y0+y1)/2,(z0+z1)/2+.06);ws.rotation.x=-ang;bodyG.add(ws)}
+   if(D.truck||body==='van'){const cz=D.glass[0][0]-.15,cy=D.glass[0][1]+.25;[-1,1].forEach(sd=>{bodyG.add(box(.5,.05,.05,darkM,sd*(D.W/2+.25),cy+.25,cz),box(.06,.42,.22,darkM,sd*(D.W/2+.5),cy+.1,cz),box(.02,.36,.18,chromeM,sd*(D.W/2+.53),cy+.1,cz))})}
+   if(D.truck){const bz=(D.wb[0]+D.wb[1])/2;[-1,1].forEach(sd=>{bodyG.add(box(.5,.45,1.1,steelM,sd*(D.W/2-.2),D.yb+.1,bz),box(.52,.04,1.12,chromeM,sd*(D.W/2-.2),D.yb+.34,bz))});
+     const lx=D.W*.32;for(let k=0;k<5;k++)bodyG.add(box(.5,.04,.04,chromeM,lx,D.yb+.2+k*.25,-D.L/2-.05));[-.22,.22].forEach(dx=>bodyG.add(box(.04,1.25,.04,chromeM,lx+dx,D.yb+.7,-D.L/2-.05)))}
+   if(D.armor||body==='pickup'||D.truck||body==='van'){const z=D.truck?D.glass[0][0]-.5:D.armor?-.2:body==='van'?.6:-.1,y=topAt(z);if(y>0){const sM1=new THREE.MeshStandardMaterial({color:'#ff9d1a',emissive:'#ff8800',emissiveIntensity:.05,roughness:.3}),sM2=sM1.clone();
      bodyG.add(box(D.W*.62,.08,.32,darkM,0,y+.05,z));const l1=box(D.W*.22,.13,.26,sM1,-D.W*.2,y+.15,z),l2=box(D.W*.22,.13,.26,sM2,D.W*.2,y+.15,z);bodyG.add(l1,l2);root.userData.strobe=[sM1,sM2]}}
   }
   root.userData.body=bodyG;root.userData.D=D;
@@ -1474,7 +1480,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.2';
+const GAME_V='8.3';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
