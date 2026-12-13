@@ -216,7 +216,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 7.8</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 7.9</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -1456,7 +1456,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='7.8';
+const GAME_V='7.9';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -2326,7 +2326,7 @@ function drawMap(canvas,span,src){const city=src==='city';
   for(const o of others.values()){let [x,y]=P(o.fo?o.fx:o.x,o.fo?o.fz:o.z);const out=x<10||y<10||x>Wd-10||y>Wd-10;x=clamp(x,10,Wd-10);y=clamp(y,10,Wd-10);mg.fillStyle=o.c;mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.arc(x,y,out?9:8,0,7);mg.fill();mg.stroke();
     if(Wd>=300){mg.font='bold 22px Rubik,sans-serif';mg.textAlign=x>Wd*.7?'right':'left';const tx=x+(x>Wd*.7?-14:14);mg.lineWidth=4;mg.strokeStyle='rgba(0,0,0,.75)';const lb=o.n+(out?' '+fmtDist(otherDist(o)):'');mg.strokeText(lb,tx,y+7);mg.fillStyle='#fff';mg.fillText(lb,tx,y+7)}}
   if(me.foot){const [cx2,cy2]=P(me.x,me.z);mg.strokeStyle='#fff';mg.lineWidth=2;mg.strokeRect(cx2-5,cy2-5,10,10)}
-  const [x,y]=P(px,pz);mg.save();mg.translate(x,y);mg.rotate(Math.PI-(me.foot?me.fh:me.h));mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-12);mg.lineTo(8,9);mg.lineTo(-8,9);mg.fill();mg.restore();
+  let [x,y]=P(me.foot?me.fx:me.x,me.foot?me.fz:me.z);x=clamp(x,10,Wd-10);y=clamp(y,10,Wd-10);mg.save();mg.translate(x,y);mg.rotate(Math.PI-(me.foot?me.fh:me.h));mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-12);mg.lineTo(8,9);mg.lineTo(-8,9);mg.fill();mg.restore();
   return seeT;
 }
 let hudAcc=0;
