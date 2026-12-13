@@ -408,7 +408,7 @@ const PRB=[
 const RISK=[{k:'MRGL',n:'Маргинальный',c:'#7ec27e'},{k:'SLGT',n:'Небольшой',c:'#f6f67b'},{k:'ENH',n:'Повышенный',c:'#e6c27a'},{k:'MDT',n:'Умеренный',c:'#e67f7f'},{k:'HIGH',n:'Высокий',c:'#ff6ef0'}];
 const EFW=[130,180,230,290,360,470];
 const HALF=3200,ROAD=400,MAXP=10;
-const BASES=[[-1560,-1560],[-760,-1560],[40,-1560],[840,-1560],[1560,-1560],[-1560,1560],[-760,1560],[40,1560],[840,1560],[1560,1560]].map(([x,z])=>({x:x+40*Math.sign(x||1),z:z+40*Math.sign(z)}));
+const BASES=[[-1560,-1560],[-760,-1560],[40,-1560],[840,-1560],[1560,-1560],[-1560,1560],[-760,1560],[40,1560],[840,1560],[1560,1560]].map(([x,z])=>({x,z}));
 
 // ================== save ==================
 const params0=new URLSearchParams(location.search);
@@ -482,7 +482,10 @@ function applyQuality(){
   setUltraWorld(Q()===4);R.toneMappingExposure=Q()===4?.68:1.05;
   sky.material=ultra?astro.dome:baseSky;
   overcast.visible=!ultra;
-  astroRoads.forEach(({mesh,base})=>mesh.material=ultra?astro.road:base);
+  astroRoads.forEach(({mesh,base,film})=>{
+    mesh.material=ultra?astro.road:base;
+    film.visible=Q()===4&&astro.wet>.02
+  });
   sun.color.set('#ffe0bd');
   hemi.color.set('#cfdcd5');
   sun.shadow.bias=ultra?-.00014:-.0006;
@@ -542,21 +545,59 @@ function reflectSurface(mat,kind){
     vec3 Nastro=inverseTransformDirection(normal,viewMatrix);
     float fresAstro=pow(1.-clamp(dot(Vastro,Nastro),0.,1.),4.);
     vec3 dirAstro=reflect(-Vastro,Nastro);
-    float strength=${kind==='glass'?'.17+.63*fresAstro':kind==='road'?'0.':'(.07+.34*fresAstro)*(1.-roughnessFactor*.7)'};
-    ${kind==='road'?`
-     vec2 ap=astroPos.xz;
-     float pool=.48+.19*sin(ap.x*1.4+sin(ap.y*.71))+.2*cos(ap.y*1.25+sin(ap.x*1.8))+.13*sin(dot(ap,vec2(3.4,2.5)));
-     float waterMask=smoothstep(.58,.76,pool+.28*uWet);
-     vec2 cell=fract(ap*1.6)-.5;
-     float phase=fract(uSeconds*1.6+fract(sin(dot(floor(ap*1.6),vec2(15.72,47.1)))*192.3));
-     float ring=length(cell)-phase*.54;
-     dirAstro.xz+=.006*sin(ap*32.)+.10*cell*exp(-abs(ring)*36.)*(1.-phase);
-     strength=uWet*(.035+waterMask*(.14+.55*fresAstro));
-    `:''}
+    float strength=${kind==='glass'?'.17+.63*fresAstro':'(.07+.34*fresAstro)*(1.-roughnessFactor*.7)'};
+
+
+
+
+
+
+
+
+
+
     vec3 captured=textureCube(uLocalSky,dirAstro).rgb;
     gl_FragColor.rgb=mix(gl_FragColor.rgb,captured,strength);
     #include <tonemapping_fragment>`);
  }
+}
+// Always draw solid asphalt. The second pass adds only the water film.
+function wetFilm(){
+ return new THREE.ShaderMaterial({
+   uniforms:ultraUniforms,transparent:true,depthWrite:false,depthFunc:THREE.EqualDepth,
+   polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-1,
+   vertexShader:`
+     varying vec3 roadPos;
+     varying float across;
+     void main(){
+       across=uv.x;
+       roadPos=(modelMatrix*vec4(position,1.)).xyz;
+       gl_Position=projectionMatrix*(modelViewMatrix*vec4(position,1.));
+     }`,
+   fragmentShader:`
+     uniform samplerCube uLocalSky;
+     uniform float uWet,uSeconds;
+     varying vec3 roadPos;
+     varying float across;
+     void main(){
+       vec3 eye=cameraPosition-roadPos;
+       float fade=1.-smoothstep(45.,165.,length(eye));
+       if(fade<.01)discard;
+       vec3 dir=reflect(-normalize(eye),vec3(0.,1.,0.));
+       vec2 ap=roadPos.xz;
+       float pool=.46+.19*sin(ap.x*1.4+sin(ap.y*.71))+.2*cos(ap.y*1.25+sin(ap.x*1.8))+.13*sin(dot(ap,vec2(3.4,2.5)));
+       float mask=smoothstep(.57,.78,pool+.18*uWet);
+       vec2 cell=fract(ap*1.6)-.5;
+       float phase=fract(uSeconds*1.6+fract(sin(dot(floor(ap*1.6),vec2(15.72,47.1)))*192.3));
+       float ring=length(cell)-phase*.54;
+       dir.xz+=.006*sin(ap*32.)+.1*cell*exp(-abs(ring)*36.)*(1.-phase);
+       float paint=min(abs(across-.5),abs(min(across,1.-across)-.053));
+       float strength=smoothstep(.011,.024,paint)*uWet*fade*(.035+mask*(.11+.21*pow(1.-abs(dir.y),4.)));
+       gl_FragColor=vec4(textureCube(uLocalSky,dir).rgb,strength);
+       #include <tonemapping_fragment>
+       #include <encodings_fragment>
+     }`
+ })
 }
 function makeUltraKit(){
  const rt=new THREE.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
@@ -583,7 +624,7 @@ function makeUltraKit(){
    try{probe.update(R,world)}finally{R.shadowMap.autoUpdate=shadows;R.setRenderTarget(null)}
  }
   // Render the 3D view only. HUD and menus remain sharp.
- const colorRT=new THREE.WebGLRenderTarget(1,1,{encoding:THREE.sRGBEncoding});
+ const colorRT=new THREE.WebGLRenderTarget(1,1,{encoding:THREE.sRGBEncoding,stencilBuffer:R.capabilities.isWebGL2});
  const pass=new THREE.Scene(),ortho=new THREE.OrthographicCamera(-1,1,1,-1,0,2);
  const U={imageTex:{value:colorRT.texture},pixel:{value:new THREE.Vector2()},clockFx:{value:0},rainFx:{value:0}};
  const screenMat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:U,
@@ -724,17 +765,17 @@ function createAstro(){
     }
     g.putImageData(img,0,0);
     g.fillStyle='#e9e7da';
-    for(const x of [24,482])g.fillRect(x,0,6,h);
+    for(const x of [22,480])g.fillRect(x,0,10,h);
     g.fillStyle='#f2bf52';
-    for(let y=0;y<h;y+=256)g.fillRect(253,y,6,145);
+    for(let y=0;y<h;y+=256)g.fillRect(251,y,10,156);
     for(let i=0;i<4200;i++){
       g.fillStyle='rgba(34,39,42,.38)';
       g.fillRect(random()*w,random()*h,1+random()*3,1+random()*5);
     }
   },true);
   asphalt.encoding=THREE.sRGBEncoding;
-  const road=new THREE.MeshStandardMaterial({map:asphalt,roughness:.88,metalness:.025,envMapIntensity:.18});
-  reflectSurface(road,'road');
+  const road=solidRoad(asphalt);
+  road.emissiveIntensity=.085;
   return {dome,road,uniforms,wet:0};
 }
 
@@ -757,11 +798,15 @@ function astroLighting(dt,hr,dayK,dark,rain){
   hemi.intensity+=.09;
   scene.fog.color.lerp(sun.color,.18*dusk);
   astro.wet+=(rain-astro.wet)*(1-Math.exp(-dt*(rain>astro.wet?.8:.06)));
-  road.roughness=.88-.69*astro.wet;
-  road.color.setScalar(1-.46*astro.wet);
-  road.envMapIntensity=(.16+astro.wet*.83)*dayK;
+  const showFilm=Q()===4&&astro.wet>.02;
+  road.color.setScalar(1-.26*astro.wet);
+  for(const {film} of astroRoads)film.visible=showFilm;
 }
 
+function solidRoad(map){
+  return new THREE.MeshLambertMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.065,
+    polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-1})
+}
 // ---------- ground ----------
 {
   const g=new THREE.PlaneGeometry(HALF*3,HALF*3,180,180);g.rotateX(-Math.PI/2);
@@ -773,10 +818,15 @@ function astroLighting(dt,hr,dayK,dark,rain){
     col.push(c.r,c.g,c.b)}
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   const gm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:grassTex}));gm.receiveShadow=true;scene.add(gm);GROUND=gm;GCOL=Float32Array.from(col);
-  const rm=new THREE.MeshLambertMaterial({map:roadTex});
-  function addRoad(mesh){astroRoads.push({mesh,base:rm});scene.add(mesh)}
+  
+  const rm=solidRoad(roadTex),waterFilm=wetFilm();
+  function addRoad(mesh){
+    const film=new THREE.Mesh(mesh.geometry,waterFilm);
+    film.visible=false;film.renderOrder=-2;mesh.add(film);
+    mesh.renderOrder=2;astroRoads.push({mesh,base:rm,film});scene.add(mesh)
+  }
   for(let k=-HALF;k<=HALF;k+=ROAD){
-    const geo=new THREE.PlaneGeometry(12,HALF*2);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*HALF*2/24);
+    const geo=new THREE.PlaneGeometry(12,HALF*2,1,64);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*HALF*2/24);
     const a=new THREE.Mesh(geo,rm);a.rotation.x=-Math.PI/2;a.position.set(k,.05,0);a.receiveShadow=true;addRoad(a);
     const b=new THREE.Mesh(geo,rm);b.rotation.x=-Math.PI/2;b.rotation.z=Math.PI/2;b.position.set(0,.07,k);b.receiveShadow=true;addRoad(b);
   }
@@ -784,14 +834,14 @@ function astroLighting(dt,hr,dayK,dark,rain){
   {const pv=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a8c88';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){const v=110+Math.random()*50|0;g.fillStyle=`rgba(${v},${v},${v-4},.35)`;g.fillRect(Math.random()*w,Math.random()*h,2,2)}g.strokeStyle='rgba(40,40,40,.35)';g.lineWidth=2;for(let k=0;k<=w;k+=64){g.beginPath();g.moveTo(k,0);g.lineTo(k,h);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(w,k);g.stroke()}},true);pv.repeat.set(60,60);
    const pm=new THREE.Mesh(new THREE.PlaneGeometry(860,860),new THREE.MeshLambertMaterial({map:pv,color:'#7b7d79'}));pm.rotation.x=-Math.PI/2;pm.position.y=.025;pm.receiveShadow=true;scene.add(pm)}
   // v7: streets inside Qui City (sidewalks + road)
-  const swM=new THREE.MeshLambertMaterial({color:'#9a9a94'});const cgeo=new THREE.PlaneGeometry(10,815*2);{const uv=cgeo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*815*2/24)}const sgeo=new THREE.PlaneGeometry(14,815*2);
+  const swM=new THREE.MeshLambertMaterial({color:'#9a9a94'});const cgeo=new THREE.PlaneGeometry(10,815*2,1,16);{const uv=cgeo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*815*2/24)}const sgeo=new THREE.PlaneGeometry(14,815*2);
   for(const k of [-700,-600,-500,-300,-200,-100,100,200,300,500,600,700]){
     for(const rot of [0,1]){const sw=new THREE.Mesh(sgeo,swM);sw.rotation.x=-Math.PI/2;if(rot)sw.rotation.z=Math.PI/2;sw.position.set(rot?0:k,.04+rot*.004,rot?k:0);sw.receiveShadow=true;scene.add(sw);
       const a=new THREE.Mesh(cgeo,rm);a.rotation.x=-Math.PI/2;if(rot)a.rotation.z=Math.PI/2;a.position.set(rot?0:k,.06+rot*.004,rot?k:0);a.receiveShadow=true;addRoad(a)}}
 }
 const CST=[-700,-600,-500,-300,-200,-100,100,200,300,500,600,700],CSTL=815;
 const onCityStreet=(x,z)=>{if(Math.abs(x)>CSTL+6||Math.abs(z)>CSTL+6)return false;for(const s of CST){if(Math.abs(x-s)<6&&Math.abs(z)<CSTL)return true;if(Math.abs(z-s)<6&&Math.abs(x)<CSTL)return true}return false};
-const onRoad=(x,z)=>{const m=v=>((v%ROAD)+ROAD)%ROAD;const a=m(x),b=m(z);return a<7||a>ROAD-7||b<7||b>ROAD-7||onCityStreet(x,z)};
+const onRoad=(x,z)=>{const m=v=>((v%ROAD)+ROAD)%ROAD;const a=m(x),b=m(z);return a<7||a>ROAD-7||b<7||b>ROAD-7||onCityStreet(x,z)||BASES.some(site=>Math.abs(z-site.z-4)<4.5&&Math.abs(x-site.x-32*Math.sign(Math.round(site.x/ROAD)*ROAD-site.x))<2.1)};
 
 // ---------- world objects ----------
 const HOUSES=[],TREES=[],SILOS=[];
@@ -854,7 +904,7 @@ const SVC=[{id:'meteo',n:'Метеоцентр KQUI',x:52,z:-150,w:34,d:24,h:14,
   {id:'realty',n:'Недвижимость',x:150,z:-52,w:22,d:16,h:8,c:'#e8e1d2',sign:'#a5d6a7'},{id:'farm',n:'Ферма Exa',x:-2330,z:-860,w:28,d:20,h:8,c:'#9b3426',sign:'#ffe082'},
   {id:'shop',n:'Магазин Round Creek',x:2000,z:960,w:22,d:16,h:7,c:'#e5dfcf',sign:'#ffe082'}];
 // v9: gas stations (front faces the nearest road)
-const GAS=[[418,40,'Qui City'],[-418,-40,'Qui City'],[40,-418,'Qui City'],[-40,418,'Qui City'],[-2018,-640,'Exa'],[2018,700,'Round Creek'],[-782,2300,'Mill Hollow'],[1218,-1400,'трасса'],[-1218,-1400,'трасса'],[2418,-1000,'трасса'],[-2382,1400,'трасса'],[18,2400,'трасса'],[-18,-2400,'трасса']].map(([x,z,n])=>{const dx=x-Math.round(x/400)*400,dz=z-Math.round(z/400)*400;const rot=Math.abs(dx)<Math.abs(dz)?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);return{x,z,n,rot}});
+const GAS=[[418,40,'Qui City'],[-418,-40,'Qui City'],[40,-418,'Qui City'],[-40,418,'Qui City'],[-2018,-640,'Exa'],[2018,700,'Round Creek'],[-782,2300,'Mill Hollow'],[1218,-1400,'трасса'],[-1218,-1400,'трасса'],[2418,-1000,'трасса'],[-2382,1400,'трасса'],[18,2440,'трасса'],[-18,-2440,'трасса']].map(([x,z,n])=>{const dx=x-Math.round(x/400)*400,dz=z-Math.round(z/400)*400;const rot=Math.abs(dx)<Math.abs(dz)?(dx>0?-Math.PI/2:Math.PI/2):(dz>0?Math.PI:0);return{x,z,n,rot}});
 const nearGas=(x,z,r=15)=>GAS.find(g=>Math.hypot(x-g.x,z-g.z)<r);
 const LAKES=[[1000,-1000,150],[-1400,1000,170],[2600,-2200,180],[-2600,2600,160],[1800,2600,140],[-2200,-2200,170],[2600,-200,130],[-200,-2600,150]].map(([x,z,r])=>({x,z,r}));
 const inLake=(x,z,m=0)=>LAKES.some(l=>Math.hypot(x-l.x,z-l.z)<l.r+m);
@@ -1483,14 +1533,18 @@ function renderChar(){charOpen=true;const L=S.look;
   if(charMesh)charScene.remove(charMesh);charMesh=makePerson(S.color,S.look);charScene.add(charMesh);charR.setSize(260,320,false);charR.loopC()}
 function rebuildMyPerson(){if(me.person){const v=me.person.visible;scene.remove(me.person);me.person=makePerson(S.color,S.look);me.person.visible=v;scene.add(me.person)}if(me.inPerson){const wasIn=me.inPerson.parent;if(wasIn)inScene.remove(me.inPerson);me.inPerson=makePerson(S.color,S.look);if(wasIn)inScene.add(me.inPerson)}}
 
-function makeBase(color,name){
-  const g=new THREE.Group();const pad=new THREE.Mesh(new THREE.BoxGeometry(60,.2,60),std('#8d8f8c',{roughness:.95}));pad.position.y=.1;pad.receiveShadow=true;g.add(pad);
+function makeBase(color,name,slot){
+  const g=new THREE.Group();const pad=new THREE.Mesh(new THREE.BoxGeometry(60,.04,60),std('#8d8f8c',{roughness:.95}));pad.position.y=.02;pad.receiveShadow=true;g.add(pad);
+  const site=BASES[slot],side=Math.sign(Math.round(site.x/ROAD)*ROAD-site.x);
+  const entry=box(4.1,.044,9,lam('#45494d'),side*32,.022,4);
+  entry.receiveShadow=true;g.add(entry);
+  for(const edge of [-1,1])g.add(box(4,.012,.16,lam('#f5f2da'),side*32,.05,4+edge*4.15));
   const col=std(color,{roughness:.6});
   const shed=box(18,8,14,std('#c9cbc6',{roughness:.7}),-12,4,-14);shed.receiveShadow=true;g.add(shed);
   g.add(box(18.6,.5,14.6,col,-12,8.2,-14),box(10,6.4,.2,std('#5b5f61',{metalness:.5}),-12,3.3,-6.9));
   for(let k=0;k<6;k++)g.add(box(9.8,.06,.22,steelM,-12,.8+k*1,-6.8));
   g.add(cyl(.12,.12,12,steelM,14,6,-14));const flag=box(.05,1.6,2.6,col,14,11.2,-12.7);g.add(flag);g.userData.flag=flag;
-  const H=new THREE.Mesh(new THREE.RingGeometry(5,5.6,32),new THREE.MeshBasicMaterial({color:'#f2f2f2'}));H.rotation.x=-Math.PI/2;H.position.set(10,.22,10);g.add(H);
+  const H=new THREE.Mesh(new THREE.RingGeometry(5,5.6,32),new THREE.MeshBasicMaterial({color:'#f2f2f2'}));H.rotation.x=-Math.PI/2;H.position.set(10,.055,10);g.add(H);
   const tag=nameTag('База '+name,color);tag.position.set(-12,11.5,-14);tag.scale.set(16,4,1);g.add(tag);
   g.add(box(3,2.4,2,std('#3d6b3a'),4,1.2,-16),box(1.2,3.2,1.2,std('#c84b2f'),8,1.6,-18));
   return g;
@@ -1657,7 +1711,7 @@ function syncBases(){
   const want=new Map();want.set('me',{slot:me.slot,c:S.color,n:S.name||'Ты'});
   for(const o of others.values())if(o.slot!=null)want.set(o.id,{slot:o.slot,c:o.c,n:o.n});
   for(const [k,b] of baseMeshes){const w=want.get(k);if(!w||b.key!==w.slot+w.c+w.n){scene.remove(b.mesh);baseMeshes.delete(k)}}
-  for(const [k,w] of want)if(!baseMeshes.has(k)&&BASES[w.slot]){const m=makeBase(w.c,w.n);m.position.set(BASES[w.slot].x,0,BASES[w.slot].z);scene.add(m);baseMeshes.set(k,{mesh:m,key:w.slot+w.c+w.n})}
+  for(const [k,w] of want)if(!baseMeshes.has(k)&&BASES[w.slot]){const m=makeBase(w.c,w.n,w.slot);m.position.set(BASES[w.slot].x,0,BASES[w.slot].z);scene.add(m);baseMeshes.set(k,{mesh:m,key:w.slot+w.c+w.n})}
 }
 function spawnAtBase(){const b=BASES[me.slot]||BASES[0];me.x=b.x-12;me.z=b.z-1;me.h=0;me.y=0;me.vy=0;me.sp=0;me.push.x=me.push.z=0;me.foot=false;me.dep=false}
 spawnAtBase();
@@ -3123,8 +3177,8 @@ let radSrc='my';
 function drawMap(canvas,span,src){const city=src==='city';
   const mg=canvas.getContext('2d');const Wd=canvas.width,sc=Wd/span;const px=city?0:me.foot?me.fx:me.x,pz=city?0:me.foot?me.fz:me.z;const P=(x,z)=>[Wd/2-(x-px)*sc,Wd/2-(z-pz)*sc];
   mg.fillStyle='#16221f';mg.fillRect(0,0,Wd,Wd);
-  mg.strokeStyle='#4a5552';mg.lineWidth=3;for(let k=-HALF;k<=HALF;k+=ROAD){let [a,b]=P(k,-HALF),[c,d]=P(k,HALF);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke();[a,b]=P(-HALF,k);[c,d]=P(HALF,k);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke()}
-  mg.strokeStyle='#3d4744';mg.lineWidth=Math.max(1,10*sc);for(const k of CST){let [a,b]=P(k,-CSTL),[c,d]=P(k,CSTL);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke();[a,b]=P(-CSTL,k);[c,d]=P(CSTL,k);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke()}
+  mg.strokeStyle='#82918b';mg.lineWidth=3;for(let k=-HALF;k<=HALF;k+=ROAD){let [a,b]=P(k,-HALF),[c,d]=P(k,HALF);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke();[a,b]=P(-HALF,k);[c,d]=P(HALF,k);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke()}
+  mg.strokeStyle='#697c74';mg.lineWidth=Math.max(1,10*sc);for(const k of CST){let [a,b]=P(k,-CSTL),[c,d]=P(k,CSTL);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke();[a,b]=P(-CSTL,k);[c,d]=P(CSTL,k);mg.beginPath();mg.moveTo(a,b);mg.lineTo(c,d);mg.stroke()}
   for(const l of LAKES){const [x,y]=P(l.x,l.z);mg.fillStyle='#2b5d78';mg.beginPath();mg.arc(x,y,l.r*sc,0,7);mg.fill()}
   for(const pl of PLACES){const [x,y]=P(pl.x,pl.z);mg.fillStyle='rgba(255,255,255,.07)';mg.beginPath();mg.arc(x,y,pl.r*sc,0,7);mg.fill();mg.fillStyle='rgba(230,240,235,.8)';mg.font='bold '+Math.round(Math.max(14,Wd/40))+'px Rubik';mg.textAlign='center';mg.fillText(pl.n,x,y)}
   for(const v of SVC){const [x,y]=P(v.x,v.z);mg.fillStyle=v.sign;mg.fillRect(x-5,y-5,10,10)}
@@ -3613,8 +3667,8 @@ $('nextShow').onclick=()=>{scT=99};
 $('prevShow').onclick=()=>{scIdx=(scIdx+SCV.length-2)%SCV.length;scT=99};
 if(ultraPreview)toggleShow(true);
 function showcaseStep(dt){
-  if(!inShow)scT+=dt;const b=BASES[0];const cx=inShow?Math.round(b.x/ROAD)*ROAD+2.65:b.x+6,cz=inShow?b.z+76:b.z+12;
-  if(scT>7||!scCar){scT=0;scIdx=(scIdx+1)%SCV.length;const v=SCV[scIdx];if(scCar)scene.remove(scCar);const lv=livery(v.id,S.color);scCar=makeCar(v.body,v.liv?v.liv[0]:S.color,lv[1]||S.color,v.radar||null);scCar.position.set(cx,inShow?.052:.225,cz);scene.add(scCar);
+  if(!inShow)scT+=dt;const b=BASES[0];const cx=Math.round(b.x/ROAD)*ROAD+2.65,cz=b.z+76;
+  if(scT>7||!scCar){scT=0;scIdx=(scIdx+1)%SCV.length;const v=SCV[scIdx];if(scCar)scene.remove(scCar);const lv=livery(v.id,S.color);scCar=makeCar(v.body,v.liv?v.liv[0]:S.color,lv[1]||S.color,v.radar||null);scCar.position.set(cx,.052,cz);scene.add(scCar);
     if(inShow)scCar.rotation.y=-.25;const st=vStats(v.id);scLabel.innerHTML=`<small>Витрина</small><b>${esc(v.name)}</b><span>Держит ветер ${Math.round(st.res)} км/ч · на якорях ${Math.round(st.res*st.anc)} км/ч</span>`}
   scCar.visible=true;if(inShow){setLights(scCar,showWeather>0,false);const u=scCar.userData;u.glows.children[0].material.opacity=.27;u.beams.children[0].material.opacity=.014;u.hl.emissiveIntensity=showWeather?1.34:.03};me.car.visible=false;scCar.rotation.y+=dt*(inShow?.15:.25);
   const D=scCar.userData.D,R0=inShow?Math.max(5,D.L*.91+1.25,D.L*.78/cam.aspect):Math.max(9,D.L*1.9+3),a=.6;const wide=!inShow&&innerWidth>1000;
