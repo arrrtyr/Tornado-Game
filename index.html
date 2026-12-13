@@ -465,7 +465,7 @@ sun.shadow.camera.left=-130;sun.shadow.camera.right=130;sun.shadow.camera.top=13
 function applyQuality(){
   R.setPixelRatio(Q()===2?Math.min(devicePixelRatio,2):Q()===1?Math.min(devicePixelRatio,1.5):1);
   R.shadowMap.enabled=Q()>0;sun.castShadow=Q()>0;const ms=Q()===2?2048:1024;sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
-  const maxAn=R.capabilities.getMaxAnisotropy(),an=Q()===2?maxAn:Q()===1?Math.min(4,maxAn):1,texKeys=['map','alphaMap','aoMap','lightMap','emissiveMap','bumpMap','normalMap','roughnessMap','metalnessMap'],texSeen=new Set();
+  const maxAn=Math.max(1,R.capabilities.getMaxAnisotropy()),an=Q()===2?maxAn:Q()===1?Math.min(4,maxAn):1,texKeys=['map','alphaMap','aoMap','lightMap','emissiveMap','bumpMap','normalMap','roughnessMap','metalnessMap'],texSeen=new Set();
   scene.traverse(o=>{if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{x.needsUpdate=true;texKeys.forEach(k=>{const t=x[k];if(t&&t.isTexture&&!texSeen.has(t)){texSeen.add(t);if(t.anisotropy!==an){t.anisotropy=an;t.needsUpdate=true}}})})}});
   if(typeof grassIM!=='undefined')grassIM.visible=Q()>0;resize();
 }
@@ -473,7 +473,7 @@ function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/
 addEventListener('resize',resize);
 
 // ---------- textures ----------
-function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}const maxA=R.capabilities.getMaxAnisotropy();t.anisotropy=Q()===2?maxA:Q()===1?Math.min(4,maxA):1;return t}
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}const maxA=Math.max(1,R.capabilities.getMaxAnisotropy());t.anisotropy=Q()===2?maxA:Q()===1?Math.min(4,maxA):1;return t}
 const ptex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)});
 const grassTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#8a8a8a';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=110+Math.random()*120|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,2+Math.random()*4)}},true);
 grassTex.repeat.set(700,700);grassTex.encoding=THREE.sRGBEncoding;
