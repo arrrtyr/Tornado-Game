@@ -216,7 +216,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.5</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.6</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -339,6 +339,13 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
   <h2>Сервер</h2>
   <div id="srvbody"></div>
 </div></div>
+
+<div class="modal" id="trademod"><div class="box">
+  <button class="x" data-close>Закрыть</button>
+  <h2>🤝 Обмен</h2>
+  <div id="trbody"></div>
+</div></div>
+<div id="trreq" style="display:none;position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:60;background:#14202acc;border:1px solid #ffd166;border-radius:12px;padding:10px 14px;color:#fff;gap:8px;align-items:center;font-size:15px"></div>
 
 <div class="modal" id="admin"><div class="box">
   <button class="x" data-close>Закрыть</button>
@@ -465,6 +472,7 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(7000,32,16),new THREE.ShaderMa
   vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 top,mid,bot;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.?mix(mid,top,pow(clamp(h*2.2,0.,1.),.7)):mix(mid,bot,clamp(-h*4.,0.,1.));gl_FragColor=vec4(c,1.);}'}));
 sky.renderOrder=-1;scene.add(sky);
+let GROUND=null,GCOL=null;
 const overcast=new THREE.Mesh(new THREE.PlaneGeometry(14000,14000),new THREE.MeshBasicMaterial({color:'#9aa4a2',alphaMap:cloudTex,transparent:true,opacity:.9,depthWrite:false,fog:false,side:THREE.DoubleSide}));
 cloudTex.repeat.set(6,6);overcast.rotation.x=Math.PI/2;overcast.position.y=900;scene.add(overcast);
 
@@ -478,7 +486,7 @@ cloudTex.repeat.set(6,6);overcast.rotation.x=Math.PI/2;overcast.position.y=900;s
     if(f<.3)c.setRGB(.62+n*.03,.54+n*.03,.32);else if(f<.62)c.setRGB(.34,.5+n*.04,.25);else if(f<.8)c.setRGB(.45,.55+n*.03,.3);else c.setRGB(.42,.33,.24);
     col.push(c.r,c.g,c.b)}
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
-  const gm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:grassTex}));gm.receiveShadow=true;scene.add(gm);
+  const gm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:grassTex}));gm.receiveShadow=true;scene.add(gm);GROUND=gm;GCOL=Float32Array.from(col);
   const rm=new THREE.MeshLambertMaterial({map:roadTex});
   for(let k=-HALF;k<=HALF;k+=ROAD){
     const geo=new THREE.PlaneGeometry(12,HALF*2);const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*HALF*2/24);
@@ -1174,6 +1182,7 @@ function keyDown(e){
   }
 }
 addEventListener('keydown',keyDown);
+const relAll=()=>{for(const k in keys)keys[k]=false;MHELD.clear();document.querySelectorAll('#mbtns .on,#mtop .on').forEach(x=>x.classList.remove('on'))};addEventListener('blur',relAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)relAll()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 addEventListener('wheel',e=>{if(e.target!==cv||!started)return;const dy=e.deltaY;
@@ -1198,7 +1207,7 @@ $('chatin').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.
 $('bG').onclick=()=>openModal('garage');$('bP').onclick=()=>openModal('forecast');$('bM').onclick=()=>openModal('pause');$('bA').onclick=()=>openModal('admin');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
 document.querySelectorAll('#items button').forEach(b=>b.onclick=()=>setItem(+b.dataset.it));
-function openModal(id){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));$(id).classList.add('open');({charmod:renderChar,garage:renderGarage,forecast:renderFc,server:renderServer,admin:renderAdmin,pause:renderPause,donate:renderDonate,jobmod:renderJob,meteomod:renderMeteo,furnmod:renderFurn})[id]()}
+function openModal(id){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));$(id).classList.add('open');({charmod:renderChar,garage:renderGarage,forecast:renderFc,server:renderServer,admin:renderAdmin,pause:renderPause,donate:renderDonate,jobmod:renderJob,meteomod:renderMeteo,furnmod:renderFurn,trademod:renderTrade})[id]()}
 function toggleMute(){S.mute=!S.mute;save();if(master)master.gain.value=S.mute?0:.6;toast(S.mute?'Звук выключен':'Звук включён');$('muteBtn').textContent='Звук: '+(S.mute?'выкл.':'вкл.')}
 
 // ================== UI helpers ==================
@@ -1434,6 +1443,11 @@ function worldPacket(){const t=W.tor,s=W.storm;return{d:{n:W.day.n,seed:W.day.se
   t:t?{id:t.id,ty:t.ty,ph:t.ph,t:t.t,x:Math.round(t.x*10)/10,z:Math.round(t.z*10)/10,ef:t.ef||0,peak:t.peak,r:t.r,vmax:t.vmax,life:t.life,wob:t.wob}:null,
   ban:W.ban.slice(-30),kick:W.kick.slice(-10),sv:net.sv?net.sv.name:'',dn:roomDeny.slice(-20),g:W.gifts.slice(-8),an:W.admN.slice(0,60),sl:W.slots,ann:W.ann,ev:(W.evs||[]).map(e=>[e.i,e.k,Math.round(e.t),e.n]),se:W.season,wx:[Math.round(W.wx.fog*100)/100,Math.round(W.wx.cl*100)/100,Math.round(W.nfog*100)/100,W.bz],fo:W.fo}}
 const giftsSeen=new Set();let annSeen=null;
+const PRED=new Map();
+function pred(id,nx,nz,cap=60,am=.8){const now=performance.now();let p=PRED.get(id);if(PRED.size>80)PRED.clear();
+  if(!p||Math.hypot(nx-p.x,nz-p.z)>200){p={x:nx,z:nz,at:now,vx:0,vz:0,iv:150};PRED.set(id,p)}
+  else if(nx!==p.x||nz!==p.z){const d=(now-p.at)/1000;if(d>.04){p.iv+=(Math.min(d*1000,2000)-p.iv)*.3;const k=Math.min(1,d*1.5);p.vx+=(clamp((nx-p.x)/d,-cap,cap)-p.vx)*k;p.vz+=(clamp((nz-p.z)/d,-cap,cap)-p.vz)*k}p.x=nx;p.z=nz;p.at=now}
+  if(now-p.at>Math.max(350,p.iv*2.5)){p.vx=p.vz=0}const age=Math.min(am,(now-p.at)/1000);return [nx+p.vx*age,nz+p.vz*age]}
 function applyWorld(w,dt){
   if(!w||!w.d)return;
   const fs=num(w.d.fs,num(w.d.seed,1));
@@ -1441,9 +1455,9 @@ function applyWorld(w,dt){
   W.day.fc.bust=!!w.d.bust;if(isFinite(w.d.ck))W.clock=+w.d.ck;
   W.day.st=['fc','storm','end'].includes(w.d.st)?w.d.st:'fc';W.day.tt=num(w.d.tt);
   if(w.s){if(!W.storm)W.storm={...w.s};const s=W.storm;s.vx=num(w.s.vx);s.vz=num(w.s.vz);s.left=num(w.s.left);s.next=num(w.s.next);s.sg=['cu','ts','sc','rot'].includes(w.s.sg)?w.s.sg:'sc';s.g=num(w.s.g,1);s.hail=num(w.s.hail);s.x+=(num(w.s.x)-s.x)*Math.min(1,dt*3);s.z+=(num(w.s.z)-s.z)*Math.min(1,dt*3);if(Math.hypot(num(w.s.x)-s.x,num(w.s.z)-s.z)>300){s.x=num(w.s.x);s.z=num(w.s.z)}}else W.storm=null;
-  if(w.t){const n=w.t;if(!W.tor||W.tor.id!==n.id)W.tor={...n};const t=W.tor;['ph','ef','peak','r','vmax','life','wob','t','id'].forEach(k=>t[k]=n[k]);t.ty=TTYPES[n.ty]?n.ty:'cone';t.x+=(num(n.x)-t.x)*Math.min(1,dt*4);t.z+=(num(n.z)-t.z)*Math.min(1,dt*4)}else W.tor=null;
+  if(w.t){const n=w.t;if(!W.tor||W.tor.id!==n.id)W.tor={...n};const t=W.tor;['ph','ef','peak','r','vmax','life','wob','t','id'].forEach(k=>t[k]=n[k]);t.ty=TTYPES[n.ty]?n.ty:'cone';const [px,pz]=pred('t'+n.id,num(n.x),num(n.z));t.x+=(px-t.x)*Math.min(1,dt*5);t.z+=(pz-t.z)*Math.min(1,dt*5)}else W.tor=null;
   W.warn=num(w.wn);if(w.sv)net.svName=String(w.sv).slice(0,24);if(Array.isArray(w.dn)&&net.mode==='room'&&!net.isHost&&w.dn.includes(net.myId)){net.leave('Неверный пароль сервера');return}
-  if(Array.isArray(w.xt)){const nx=[];for(const a of w.xt.slice(0,12)){if(!Array.isArray(a))continue;const id=num(a[7]);let e=W.xt.find(q=>q.id===id);if(!e)e={id,x:num(a[0]),z:num(a[1])};e.x+=(num(a[0])-e.x)*Math.min(1,dt*4);e.z+=(num(a[1])-e.z)*Math.min(1,dt*4);e.ef=clamp(num(a[2])|0,0,5);e.r=num(a[3],20);e.ty=TTYPES[a[4]]?a[4]:'cone';e.ph=['form','ground','rope'].includes(a[5])?a[5]:'ground';e.t=num(a[6]);e.vmax=num(a[8]);nx.push(e)}W.xt=nx}else W.xt=[];
+  if(Array.isArray(w.xt)){const nx=[];for(const a of w.xt.slice(0,12)){if(!Array.isArray(a))continue;const id=num(a[7]);let e=W.xt.find(q=>q.id===id);if(!e)e={id,x:num(a[0]),z:num(a[1])};const [px,pz]=pred('x'+id,num(a[0]),num(a[1]));e.x+=(px-e.x)*Math.min(1,dt*5);e.z+=(pz-e.z)*Math.min(1,dt*5);e.ef=clamp(num(a[2])|0,0,5);e.r=num(a[3],20);e.ty=TTYPES[a[4]]?a[4]:'cone';e.ph=['form','ground','rope'].includes(a[5])?a[5]:'ground';e.t=num(a[6]);e.vmax=num(a[8]);nx.push(e)}W.xt=nx}else W.xt=[];
   const myId=net.myId;
   if(w.sl&&typeof w.sl==='object'){for(const o of others.values()){const s=w.sl[o.id];if(typeof s==='number')o.slot=clamp(s|0,0,MAXP-1)}if(typeof w.sl[myId]==='number'){const ns=clamp(w.sl[myId]|0,0,MAXP-1);if(ns!==me.slot){me.slot=ns;spawnAtBase();if(started){if(me.inside)exitInside(true);me.inside=null;enterGarage()}}}}
   W.season=['winter','halloween','spring','summer'].includes(w.se)?w.se:'';if(Array.isArray(w.wx)){W.wx.fog=clamp(num(w.wx[0],-1),-1,1);W.wx.cl=clamp(num(w.wx[1],-1),-1,1);W.nfog=clamp(num(w.wx[2]),0,1);W.bz=w.wx[3]?1:0}if(w.fo&&typeof w.fo==='object'){const f=W.day.fc;f.cape=num(w.fo.cape,f.cape);f.temp=num(w.fo.temp,f.temp);f.dew=num(w.fo.dew,f.dew)}
@@ -1466,7 +1480,7 @@ const net={owners:new Set(),stAt:new Map(),lastWAt:0,lost:false,rejoinN:0,ping:0
   myState(){const s={n:S.name||'Игрок',c:S.color,b:me.stats.body,v:S.cur,rd:me.stats.radar||'',ro:me.radOn===false?0:1,x:Math.round(me.x*10)/10,z:Math.round(me.z*10)/10,h:Math.round(me.h*100)/100,y:Math.round(me.y*10)/10,d:me.dep?Math.max(.02,Math.round(me.depT*50)/50):0,L:me.lights?1:0,st:Math.round(me.steer*100)/100,sp:Math.round(me.sp*10)/10,
     p:me.probes.map(p=>[Math.round(p.x),Math.round(p.z),p.t])};
     if(me.foot){s.fo=1;s.fx=Math.round(me.fx*10)/10;s.fz=Math.round(me.fz*10)/10;s.fh=Math.round(me.fh*100)/100;s.fy=Math.round(me.fy*10)/10;s.it=me.item;s.wk=Math.abs(me.fsp||0)>.5?1:0}
-    if(me.live)s.lv=1;if(me.drone)s.dr=[Math.round(me.drone.x*10)/10,Math.round(me.drone.y*10)/10,Math.round(me.drone.z*10)/10,Math.round(me.drone.h*100)/100];if(S.job)s.jb=S.job;if(myWarnReq)s.wq={lv:myWarnReq.lv,t:Math.round(myWarnReq.at)};if(voice.on)s.vc=1;s.lk=lookStr(S.look||defLook());if(S.skin)s.ks=S.skin;if(me.inside&&me.inside.garage)s.in=1;if(amOwner())s.ad=1;if(me.inside)s.in=1;{const hb=me.hb.filter(a=>Date.now()-a[1]<15000).map(a=>a[0]);if(hb.length)s.hb=hb}return s},
+    if(me.live)s.lv=1;if(me.drone)s.dr=[Math.round(me.drone.x*10)/10,Math.round(me.drone.y*10)/10,Math.round(me.drone.z*10)/10,Math.round(me.drone.h*100)/100];if(S.job)s.jb=S.job;if(myWarnReq)s.wq={lv:myWarnReq.lv,t:Math.round(myWarnReq.at)};if(voice.on)s.vc=1;s.lk=lookStr(S.look||defLook());if(S.skin)s.ks=S.skin;if(TR)s.tr={id:TR.id,to:TR.to,g:TR.give,ok:TR.ok||'',dn:TR.done||'',no:TR.no||0};if(me.inside&&me.inside.garage)s.in=1;if(amOwner())s.ad=1;if(me.inside)s.in=1;{const hb=me.hb.filter(a=>Date.now()-a[1]<15000).map(a=>a[0]);if(hb.length)s.hb=hb}return s},
   chat(t){t=t.slice(0,120);addChat(S.name||'Я',t,S.color);if(this.isHost||this.mode!=='peer')botReply('me',t);
     if(this.mode==='peer'){if(this.isHost)this.broadcast({t:'chat',n:S.name,c:S.color,s:t});else if(this.hostConn&&this.hostConn.open)this.hostConn.send({t:'chat',s:t})}
     if(this.mode==='room')this.myChat={t:Date.now(),s:t}},
@@ -1516,7 +1530,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.5';
+const GAME_V='8.6';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1555,7 +1569,7 @@ async function hostServer(code,onState){roomDeny=[];
       if(m.t==='st'){upsertOther(conn.peer,m.s);net.stAt.set(conn.peer,performance.now())}
       if(m.t==='pg'){try{conn.send({t:'pg',k:m.k})}catch(e){}}
       if(m.t==='chat'&&typeof m.s==='string'){const o=others.get(conn.peer);const n=net.names.get(conn.peer)||(o?o.n:'Игрок'),c=o?o.c:'#cccccc';addChat(n,m.s.slice(0,120),c);net.broadcast({t:'chat',n,c,s:m.s.slice(0,120)},conn.peer);chatIn(conn.peer,n,m.s)}
-      if(m.t==='adm'&&net.admins.has(conn.peer)){admBypass=true;admOwn=net.owners.has(conn.peer);admPos=isFinite(m.px)&&isFinite(m.pz)?{x:+m.px,z:+m.pz}:null;try{const tg=typeof m.id==='string'?others.get(m.id):null;adm(String(m.a),tg||(m.arg==null?undefined:m.arg),m.arg2==null?undefined:m.arg2)}finally{admBypass=false;admPos=null;admOwn=false}return}
+      if(m.t==='adm'&&net.admins.has(conn.peer)){admBypass=true;admOwn=net.owners.has(conn.peer);admPos=isFinite(m.px)&&isFinite(m.pz)?{x:+m.px,z:+m.pz}:null;try{const tg=typeof m.id==='string'?(m.id===net.myId?selfP():others.get(m.id)):null;adm(String(m.a),tg||(m.arg==null?undefined:m.arg),m.arg2==null?undefined:m.arg2)}finally{admBypass=false;admPos=null;admOwn=false}return}
       if(m.t==='watch')net.setWatch(conn.peer,typeof m.id==='string'?m.id:null);
       if(m.t==='fr'&&typeof m.d==='string'&&m.d.length<60000)net.relayFrame(conn.peer,m.d);
     });
@@ -1678,7 +1692,8 @@ function netFollow(dt){
 addEventListener('pagehide',()=>{try{returnProbes()}catch(e){}try{if(net.peer)net.peer.destroy()}catch(e){}try{if(AC)AC.close()}catch(e){}});
 
 // ================== admin ==================
-function findPlayer(name){name=String(name||'').toLowerCase();if(!name)return null;for(const o of others.values())if(o.n.toLowerCase()===name)return o;for(const o of others.values())if(o.n.toLowerCase().startsWith(name))return o;return null}
+const selfP=()=>({id:net.myId||'me',n:S.name||ACC.cur||'я',self:true});
+function findPlayer(name){name=String(name||'').toLowerCase();if(!name)return null;for(const o of others.values())if(o.n.toLowerCase()===name)return o;const my=String(S.name||'').toLowerCase();if(my&&my===name)return selfP();for(const o of others.values())if(o.n.toLowerCase().startsWith(name))return o;if(my&&my.startsWith(name))return selfP();return null}
 let confirmReset=false;
 function resetMyStats(byAdmin){const keep={name:S.name,color:S.color,look:S.look,music:S.music,q:S.q,helpOn:S.helpOn,evAll:S.evAll};S=Object.assign(freshSave(),keep);save();try{buildMyCar();renderProbeSel()}catch(e){}me.hp=me.stats.hp;banner('Статистика сброшена',byAdmin?'Админ сбросил твой прогресс: деньги, машины и зонды как в начале':'Прогресс сброшен');if(byAdmin)sysChat('Админ сбросил твою статистику')}
 function adm(a,arg,arg2){
@@ -1701,16 +1716,17 @@ function adm(a,arg,arg2){
   const needHost=()=>false;
   if(a==='give'){
     if(arg2!==undefined){const tgt=typeof arg==='object'?arg:findPlayer(arg);const n=clamp(Math.round(+arg2||0),0,1e9);if(!tgt){toast('Игрок не найден');return}
-      W.gifts.push({i:Math.random().toString(36).slice(2,9),to:tgt.id,a:n});sysChat('Выдано '+fmt(n)+' игроку '+tgt.n)}
+      if(tgt.self)addCoins(n,'подарок от админа');else W.gifts.push({i:Math.random().toString(36).slice(2,9),to:tgt.id,a:n});sysChat('Выдано '+fmt(n)+' игроку '+tgt.n)}
     else{const n=clamp(Math.round(+arg||0),0,1e9);if(n>0)addCoins(n,'админ')}
   }
   if(a==='wx'){let o={};try{o=JSON.parse(String(arg))}catch(e){}if(o&&typeof o==='object'){const c={};['fog','cl','cape','temp','hum'].forEach(k=>{if(o[k]!=null&&isFinite(+o[k]))c[k]=+o[k]});wxApply(c);toast('Погода изменена')}}
   if(a==='mkadm'||a==='rmadm'){const tg=typeof arg==='object'&&arg?arg:findPlayer(arg);const k=String(tg?tg.n:(arg||'')).toLowerCase().trim().slice(0,16);if(!k||isOwnerNick(k))return;
     W.admN=W.admN.filter(x=>x!==k);if(a==='mkadm')W.admN.push(k);admStore();
-    if(tg&&tg.id){if(a==='mkadm')net.admins.add(tg.id);else net.admins.delete(tg.id);W.gifts.push({i:rid(),to:tg.id,a:0,ad:a==='mkadm'?1:-1})}
+    if(tg&&tg.self){toast(a==='mkadm'?'Создатель назначил тебя админом! Админка: O':'Ты больше не админ',a==='mkadm'?'money':'bad');}
+    else if(tg&&tg.id){if(a==='mkadm')net.admins.add(tg.id);else net.admins.delete(tg.id);W.gifts.push({i:rid(),to:tg.id,a:0,ad:a==='mkadm'?1:-1})}
     sysChat((a==='mkadm'?'Теперь админ: ':'Больше не админ: ')+(tg?tg.n:k));refreshAdminBtn();if($('admin').classList.contains('open'))renderAdmin();return}
-  if(a==='rst'){const tgt=typeof arg==='object'?arg:findPlayer(arg);if(!tgt){toast('Игрок не найден');return}W.gifts.push({i:rid(),to:tgt.id,a:0,r:1});sysChat('Статистика сброшена у '+tgt.n)}
-  if(a==='kick'||a==='ban'){const o=typeof arg==='object'?arg:findPlayer(arg);if(!o){toast('Игрок не найден');return}
+  if(a==='rst'){const tgt=typeof arg==='object'?arg:findPlayer(arg);if(!tgt){toast('Игрок не найден');return}if(tgt.self){resetMyStats(true);return}W.gifts.push({i:rid(),to:tgt.id,a:0,r:1});sysChat('Статистика сброшена у '+tgt.n)}
+  if(a==='kick'||a==='ban'){const o=typeof arg==='object'?arg:findPlayer(arg);if(!o){toast('Игрок не найден');return}if(o.self){toast('Нельзя выгнать создателя сервера','bad');return}
     if(a==='ban'){W.ban.push(o.id);W.banN.push(o.n.toLowerCase())}else W.kick.push(o.id);kickConn(o.id);setTimeout(()=>removeOther(o.id,false),600);sysChat(o.n+(a==='ban'?' забанен':' выгнан'))}
   if(a==='unban'){const n=String(arg||'').toLowerCase();W.banN=W.banN.filter(x=>x!==n);sysChat('Разбанен: '+arg)}
   if(a==='tornado'){if(needHost())return;const ef=clamp(Math.round(arg===undefined?3:+arg),0,5);W.forceEF=ef;const ft=tyFrom(arg2);if(ft)W.forceTy=ft;W.day.fc.bust=false;W.tor=null;const p=admPos||(me.foot?{x:me.fx,z:me.fz}:{x:me.x,z:me.z});spawnStorm(p);W.storm.left=Math.max(1,W.storm.left);toast('Торнадо EF'+ef+' вызвано рядом с тобой')}
@@ -1740,6 +1756,7 @@ function command(v){
   const parts=v.slice(1).trim().split(/\s+/);const cmd=(parts[0]||'').toLowerCase();const a=parts.slice(1);
   if(cmd==='help'||cmd==='помощь'){if(isAdmin())sysChat(HELP);else{net.chat('help');sysChat('Запрос помощи отправлен админу. Команды для всех: /code. Остальные команды только у админа.')}return}
   if(cmd==='code'){sysChat(net.code?'Код сервера: '+net.code:'Ты играешь один');return}
+  if(cmd==='trade'||cmd==='обмен'){const o=findPlayer(a.join(' '));if(!o||o.self){sysChat('Напиши так: /trade ник (игрок должен быть на сервере)');return}tradeStart(o);return}
   if(cmd==='ann'){adm('ann',a.join(' '));return}
   if(cmd==='ev'||cmd==='ивент'){adm('ev',(a[0]||'').toLowerCase(),a[1]);return}
   const map={resetstats:'rst',сброс:'rst',rst:'rst',delall:'del',del:'del',delete:'del',удалить:'del',event:'event',outbreak:'event',type:'type',time:'time',give:'give',money:'give',kick:'kick',ban:'ban',unban:'unban',tornado:'tornado',ef:'ef',stop:'stop',day:'day',risk:'risk',heal:'heal',unlock:'unlock',tp:'tp',reset:'reset',fly:'fly',god:'god',speed:'speed',car:'car',admin:'mkadm',админ:'mkadm',op:'mkadm',unadmin:'rmadm',deadmin:'rmadm',снятьадмина:'rmadm',deop:'rmadm'};
@@ -1796,11 +1813,76 @@ function friendTp(o){if(!o)return false;if(o.inside){toast(o.n+' сейчас в
   if(me.inside)exitInside(true);me.inside=null;placing=null;
   const tx=clamp((o.fo?o.fx:o.x)+5,-HALF+5,HALF-5),tz=clamp((o.fo?o.fz:o.z)+5,-HALF+5,HALF-5);
   if(me.foot){me.fx=tx;me.fz=tz}else{me.x=tx;me.z=tz;me.sp=0;me.dep=false;me.y=0;me.vy=0}ftpAt=Date.now()+45000;toast('Ты рядом с '+o.n+'!');return true}
+// ================== trading between players ==================
+// Trade state travels in each player's own state packet (field tr), so it works in PeerJS and room mode alike.
+let TR=null,trSeen=false,trNoT=0;const trDone=new Set(),trDecl=new Set();
+const trEmpty=()=>({c:0,v:[],p:{},i:{}});
+const trClean=g=>{const o=trEmpty();if(!g||typeof g!=='object')return o;o.c=clamp(Math.floor(num(g.c)),0,1e9);
+  if(Array.isArray(g.v))o.v=[...new Set(g.v.filter(v=>VEH.some(q=>q.id===v)&&v!=='sedan'))].slice(0,12);
+  for(const q of PRB){const n=clamp(Math.floor(num(g.p&&g.p[q.id])),0,999);if(n)o.p[q.id]=n}
+  for(const q of ITEMS){const n=clamp(Math.floor(num(g.i&&g.i[q.id])),0,999);if(n)o.i[q.id]=n}return o};
+const trHash=(myG,thG)=>{const a=[[net.myId,trClean(myG)],[TR.to,trClean(thG)]].sort((x,y)=>x[0]<y[0]?-1:1);let h=0;const str=JSON.stringify(a);for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))|0;return 'h'+(h>>>0).toString(36)};
+const trTxt=g=>{g=trClean(g);const L=[];if(g.c)L.push('🪙 '+fmt(g.c)+' монет');for(const v of g.v)L.push('🚗 '+VEH.find(q=>q.id===v).name);for(const q of PRB)if(g.p[q.id])L.push('📡 '+q.name+' ×'+g.p[q.id]);for(const q of ITEMS)if(g.i[q.id])L.push('🎒 '+q.n+' ×'+g.i[q.id]);return L};
+function tradeStart(o,id){if(net.mode==='solo'||!o)return;if(TR&&TR.to!==o.id){toast('Сначала закончи текущий обмен');openModal('trademod');return}
+  if(!TR)TR={id:id||rid(),to:o.id,give:trEmpty(),ok:'',done:''};trSeen=false;$('trreq').style.display='none';$('server').classList.remove('open');openModal('trademod')}
+function tradeCancel(msg){if(TR&&msg)toast(msg);TR=null;trSeen=false;$('trademod').classList.remove('open')}
+function tradeExec(their){const g=trClean(TR.give),t=trClean(their);
+  // check that I still have what I give
+  if(g.c>S.coins||g.v.some(v=>!S.owned[v])||PRB.some(q=>(g.p[q.id]||0)>(S.probes[q.id]||0))||ITEMS.some(q=>(g.i[q.id]||0)>(S.items[q.id]||0))){TR.ok='';toast('У тебя уже нет того, что ты предлагал. Измени обмен','bad');renderTrade();return false}
+  S.coins-=g.c;for(const v of g.v){delete S.owned[v];if(S.cur===v)switchCar('sedan')}for(const q of PRB)if(g.p[q.id])S.probes[q.id]-=g.p[q.id];for(const q of ITEMS)if(g.i[q.id])S.items[q.id]-=g.i[q.id];
+  S.coins+=t.c;let back=0;for(const v of t.v){if(S.owned[v])back+=Math.round(VEH.find(q=>q.id===v).price/2);else S.owned[v]={e:0,a:0,k:0,h:0}}S.coins+=back;
+  for(const q of PRB)if(t.p[q.id])S.probes[q.id]=(S.probes[q.id]||0)+t.p[q.id];for(const q of ITEMS)if(t.i[q.id])S.items[q.id]=(S.items[q.id]||0)+t.i[q.id];
+  save();try{renderProbeSel()}catch(e){}banner('Обмен завершён',(trTxt(t).join(', ')||'ничего')+(back?' · за машину, которая у тебя уже есть, +'+fmt(back)+' монет':''));sysChat('Обмен с '+((others.get(TR.to)||{}).n||'игроком')+' завершён');return true}
+function tradeTick(){
+  if(net.mode==='solo'){if(TR)TR=null;return}
+  // incoming requests
+  if(!TR){let req=null;for(const o of others.values()){const t=o.raw&&o.raw.tr;if(t&&t.to===net.myId&&!t.no&&!t.dn&&!trDone.has(t.id)&&!trDecl.has(t.id)){req=[o,t];break}}
+    const el=$('trreq');if(req){const [o,t]=req;if(el.dataset.id!==t.id){el.dataset.id=t.id;el.innerHTML=`<span>🤝 <b>${esc(o.n)}</b> предлагает обмен</span><button class="acc" id="trYes">Открыть</button><button id="trNo">Нет</button>`;el.style.display='flex';
+      $('trYes').onclick=()=>tradeStart(o,t.id);$('trNo').onclick=()=>{trDecl.add(t.id);el.style.display='none';el.dataset.id='';TR={id:t.id,to:o.id,give:trEmpty(),ok:'',done:'',no:1};trNoT=performance.now()}}}
+    else if(el.style.display!=='none'){el.style.display='none';el.dataset.id=''}return}
+  if(TR.no){if(performance.now()-trNoT>4000)TR=null;return}
+  const o=others.get(TR.to);if(!o){tradeCancel('Игрок вышел, обмен отменён');return}
+  const th=o.raw&&o.raw.tr;
+  if(!th||th.to!==net.myId){if(trSeen&&!(TR.done===TR.id))tradeCancel(o.n+' отменил обмен');else if(TR.done===TR.id)TR=null;return}
+  if(th.no){trDecl.add(TR.id);tradeCancel(o.n+' отказался от обмена');return}
+  if(th.id!==TR.id){if(th.id<TR.id){TR.id=th.id;TR.ok=''}else return}
+  trSeen=true;
+  if(TR.done===TR.id){if(th.dn===TR.id||performance.now()-TR.doneAt>6000){trDone.add(TR.id);TR=null;$('trademod').classList.remove('open')}return}
+  const H=trHash(TR.give,th.g);if(TR.ok&&TR.ok!==H){TR.ok='';toast('Предложение изменилось, подтверди ещё раз')}
+  if(TR.ok===H&&(th.ok===H||th.dn===TR.id)){if(tradeExec(th.g)){TR.done=TR.id;TR.doneAt=performance.now();renderTrade()}return}
+  const sig=JSON.stringify([th.g,th.ok,TR.ok]);if($('trademod').classList.contains('open')&&sig!==trSig)renderTradeSide()}
+let trSig='';
+function renderTradeSide(){if(!TR)return;const o=others.get(TR.to);const th=o&&o.raw&&o.raw.tr&&o.raw.tr.to===net.myId?o.raw.tr:null;trSig=JSON.stringify([th&&th.g,th&&th.ok,TR.ok]);
+  const L=th?trTxt(th.g):[];const H=th?trHash(TR.give,th.g):'';
+  $('trThem').innerHTML=th?(L.length?L.map(x=>`<div>${esc(x)}</div>`).join(''):'<div style="color:var(--dim)">Пока ничего не предложил</div>'):'<div style="color:var(--dim)">Ждём, когда '+esc(o?o.n:'игрок')+' откроет обмен…</div>';
+  const me1=TR.ok&&TR.ok===H,th1=th&&th.ok===H&&H;
+  $('trStat').innerHTML=TR.done===TR.id?'✅ Обмен завершён':`Ты: ${me1?'✅ подтвердил':'⏳ не подтвердил'} · ${esc(o?o.n:'')}: ${th1?'✅ подтвердил':'⏳ не подтвердил'}`;
+  $('trOk').textContent=me1?'Изменить':'Подтвердить обмен';$('trOk').className=me1?'':'acc';
+  $('trbody').querySelectorAll('[data-tg]').forEach(x=>x.disabled=!!me1)}
+function renderTrade(){if(!TR){$('trbody').innerHTML='<p>Обмена нет. Открой список игроков и нажми «🤝 Обмен».</p>';return}
+  const o=others.get(TR.to);const g=TR.give;const myV=Object.keys(S.owned).filter(v=>v!=='sedan'&&VEH.some(q=>q.id===v));
+  $('trbody').innerHTML=`<p style="color:var(--dim)">Обмен с <b style="color:#fff">${esc(o?o.n:'игроком')}</b>. Когда оба нажмут «Подтвердить», вещи поменяются. Если предложение изменится, подтверждение сбросится.</p>
+  <div class="grid"><div class="card"><h3>Ты отдаёшь</h3>
+   <div class="row">🪙 <input data-tg="c" type="number" min="0" max="${S.coins}" value="${g.c||''}" placeholder="Монеты (у тебя ${fmt(S.coins)})" style="flex:1"></div>
+   ${myV.length?`<div class="row" style="flex-wrap:wrap">${myV.map(v=>`<button data-tg="v:${v}" class="${g.v.includes(v)?'acc':''}">🚗 ${esc(VEH.find(q=>q.id===v).name)}</button>`).join('')}</div>`:'<p style="color:var(--dim);font-size:13px">Машин для обмена нет (седан отдать нельзя)</p>'}
+   ${PRB.filter(q=>S.probes[q.id]>0).map(q=>`<div class="row">📡 ${esc(q.name)} <input data-tg="p:${q.id}" type="number" min="0" max="${S.probes[q.id]}" value="${g.p[q.id]||''}" placeholder="из ${S.probes[q.id]}" style="width:90px"></div>`).join('')}
+   ${ITEMS.filter(q=>S.items[q.id]>0).map(q=>`<div class="row">🎒 ${esc(q.n)} <input data-tg="i:${q.id}" type="number" min="0" max="${S.items[q.id]}" value="${g.i[q.id]||''}" placeholder="из ${S.items[q.id]}" style="width:90px"></div>`).join('')}
+  </div><div class="card"><h3>Ты получаешь</h3><div id="trThem"></div></div></div>
+  <p id="trStat" style="font-size:15px;margin:10px 0"></p>
+  <div class="row"><button id="trOk" class="acc">Подтвердить обмен</button><button class="red" id="trCancel">Отменить обмен</button></div>`;
+  const B=$('trbody');
+  B.querySelectorAll('input[data-tg]').forEach(x=>x.oninput=()=>{const k=x.dataset.tg,mx=+x.max||0;const n=clamp(Math.floor(+x.value||0),0,mx);if(k==='c')g.c=n;else{const [t,id]=k.split(':');(t==='p'?g.p:g.i)[id]=n}TR.ok='';renderTradeSide()});
+  B.querySelectorAll('button[data-tg]').forEach(x=>x.onclick=()=>{const v=x.dataset.tg.slice(2);g.v=g.v.includes(v)?g.v.filter(q=>q!==v):[...g.v,v];x.classList.toggle('acc',g.v.includes(v));TR.ok='';renderTradeSide()});
+  $('trOk').onclick=()=>{if(!TR||TR.done===TR.id)return;const o2=others.get(TR.to);const th=o2&&o2.raw&&o2.raw.tr;if(!th||th.to!==net.myId){toast('Игрок ещё не открыл обмен');return}const H=trHash(TR.give,th.g);
+    if(TR.ok===H){TR.ok=''}else{const t=trClean(TR.give);if(!t.c&&!t.v.length&&!Object.keys(t.p).length&&!Object.keys(t.i).length&&!trTxt(th.g).length){toast('Обмен пустой');return}TR.ok=H}renderTradeSide()};
+  $('trCancel').onclick=()=>tradeCancel('Обмен отменён');
+  renderTradeSide()}
 function renderServer(){
   const pl=[[S.name||'Ты',S.color,'ты'+(isAdmin()?', админ':''),me.slot],...[...others.values()].map(o=>[o.n,o.c,'',o.slot,o.id])];
   $('srvbody').innerHTML=(net.mode==='solo'?`<p>Ты играешь один. Чтобы играть с друзьями, выйди в главное меню и создай сервер.</p>`:
    `<p style="color:var(--dim)">Код сервера, скинь его друзьям:</p><div class="code">${esc(net.code)}</div><div class="row"><button id="copy2">Скопировать код</button><button class="red" id="leaveS">Выйти с сервера</button></div>`)+
-   `<h3 style="margin:16px 0 6px">Игроки (${pl.length}/${MAXP})</h3><div class="plist">${pl.map(([n,c,x,s,id])=>`<div><i style="width:10px;height:10px;border-radius:50%;background:${safeCol(c)}"></i><b>${esc(n)}</b><span style="color:var(--dim)">${s!=null?'база '+(s+1):''} ${x}${id?' · '+fmtDist(otherDist(others.get(id))):''}</span>${id?`<button class="acc" data-ftp="${esc(id)}">🚗 К нему</button>`:''}</div>`).join('')}</div>`;
+   `<h3 style="margin:16px 0 6px">Игроки (${pl.length}/${MAXP})</h3><div class="plist">${pl.map(([n,c,x,s,id])=>`<div><i style="width:10px;height:10px;border-radius:50%;background:${safeCol(c)}"></i><b>${esc(n)}</b><span style="color:var(--dim)">${s!=null?'база '+(s+1):''} ${x}${id?' · '+fmtDist(otherDist(others.get(id))):''}</span>${id?`<button class="acc" data-ftp="${esc(id)}">🚗 К нему</button><button data-trd="${esc(id)}">🤝 Обмен</button>`:''}</div>`).join('')}</div>`;
+  $('srvbody').querySelectorAll('[data-trd]').forEach(b=>b.onclick=()=>{const o=others.get(b.dataset.trd);if(o)tradeStart(o)});
   $('srvbody').querySelectorAll('[data-ftp]').forEach(b=>b.onclick=()=>{const o=others.get(b.dataset.ftp);if(o&&friendTp(o))$('server').classList.remove('open')});
   const cp=$('copy2');if(cp)cp.onclick=()=>copyText(net.code);const lv=$('leaveS');if(lv)lv.onclick=()=>{net.leave('Ты вышел с сервера');$('server').classList.remove('open')};
 }
@@ -1833,8 +1915,8 @@ let scanToast=0,silentAcc=0;
 function addSilent(n){S.coins+=n;silentAcc+=n}
 setInterval(()=>{if(silentAcc>0){save();silentAcc=0}},3000);
 function useItem(id){const it=ITEMS.find(q=>q.id===id);if(!(S.items[id]>0)){toast('Нет: '+it.n+'. Купи в гараже (G) → Предметы');return}
-  if(id==='med'){if(!me.foot){toast('Аптечка лечит тебя, когда ты пешком');return}me.fhp=Math.min(PUP().hp,me.fhp+60)}
-  if(id==='rep'){if(me.foot||me.wrecked>0){toast('Ремкомплект нужен, когда ты в машине');return}me.hp=Math.min(me.stats.hp,me.hp+me.stats.hp*.4)}
+  if(id==='med'){if(!me.foot){toast('Аптечка лечит тебя, когда ты пешком');return}if(me.fhp>=PUP().hp){toast('Ты и так здоров');return}me.fhp=Math.min(PUP().hp,me.fhp+60)}
+  if(id==='rep'){if(me.foot||me.wrecked>0){toast('Ремкомплект нужен, когда ты в машине');return}if(me.hp>=me.stats.hp-.5){toast('Машина цела, ремкомплект не нужен');return}me.hp=Math.min(me.stats.hp,me.hp+me.stats.hp*.4)}
   if(id==='nrg'){nrgT=30}
   S.items[id]--;save();toast(it.n+' использован'+(id==='med'?'а':'')+'. Осталось: '+S.items[id],'money')}
 function inSafe(x,z){const b=BASES[me.slot];return !!b&&Math.abs(x-b.x)<38&&Math.abs(z-b.z)<38}
@@ -1998,8 +2080,11 @@ function seasonHost(dt){ // natural fog in the morning on some days, blizzards i
   const hr=W.clock/60;W.nfog=(W.day.seed%4===1&&hr<10.5)?clamp((10.5-hr)/2.5,0,.8):0;
   if(W.season==='winter'){bzT-=dt;if(bzT<=0){W.bz=W.bz?0:1;bzT=W.bz?20+Math.random()*15:45+Math.random()*50;if(W.bz){W.ann={i:rid(),h:'❄ Снежная буря!',t:'Видимость почти ноль. Езди осторожно'}}}}else W.bz=0}
 function applySeason(se){if(se===seCur)return;seCur=se;
-  if(!seOverlay){seOverlay=new THREE.Mesh(new THREE.PlaneGeometry(HALF*3,HALF*3),new THREE.MeshLambertMaterial({color:'#ffffff',transparent:true,opacity:.9,depthWrite:false}));seOverlay.rotation.x=-Math.PI/2;seOverlay.position.y=.03;seOverlay.receiveShadow=true;scene.add(seOverlay)}
-  const ov={winter:['#f4f8fb',.93],halloween:['#3a2812',.45],summer:['#d9c086',.62],spring:['#7fc85a',.18]}[se];seOverlay.visible=!!ov;if(ov){seOverlay.material.color.set(ov[0]);seOverlay.material.opacity=ov[1]}
+  // season tint is baked into the ground's vertex colours (an overlay plane z-fought with the ground and flickered)
+  const ov={winter:['#f4f8fb',.93],halloween:['#3a2812',.45],summer:['#d9c086',.62],spring:['#7fc85a',.18]}[se];
+  if(GROUND&&GCOL){const ca=GROUND.geometry.attributes.color,a=ca.array,tc=new THREE.Color(ov?ov[0]:'#ffffff'),k=ov?ov[1]:0;
+    for(let n=0;n<a.length;n+=3){a[n]=GCOL[n]+(tc.r-GCOL[n])*k;a[n+1]=GCOL[n+1]+(tc.g-GCOL[n+1])*k;a[n+2]=GCOL[n+2]+(tc.b-GCOL[n+2])*k}ca.needsUpdate=true;
+    const wantMap=se==='winter'?null:grassTex;if(GROUND.material.map!==wantMap){GROUND.material.map=wantMap;GROUND.material.needsUpdate=true}}
   treeIM.material.emissive=new THREE.Color(se==='winter'?'#aeb8c0':'#000000');treeIM.material.color.set(se==='summer'?'#d8c27a':se==='halloween'?'#ffb070':'#ffffff');treeIM.material.needsUpdate=true;
   grassIM.material.color.set(se==='summer'?'#b39a55':se==='spring'?'#6fae3c':se==='halloween'?'#5d5a2a':'#5d7a3a');grassIM.visible=se!=='winter'&&Q()>0;
   if(se==='halloween'&&!pumpIM){const N=420;pumpIM=new THREE.InstancedMesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshStandardMaterial({color:'#ff7a12',emissive:'#ff5a00',emissiveIntensity:.45,roughness:.6}),N);const m=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3();const r=rng(777);let k=0;
@@ -2330,7 +2415,7 @@ function updateOthers(dt){
   for(const o of others.values()){
     const key=o.v+o.b+o.c+o.lk+o.ks;if(o.key!==key){if(o.mesh)scene.remove(o.mesh);const lv=livery(o.v,o.c);const v=VEH.find(q=>q.id===o.v);o.mesh=makeCar(o.b,o.v==='custom'?o.c:lv[0],o.c,v&&v.radar||null,o.ks);o.mesh.visible=true;scene.add(o.mesh);if(o.person)scene.remove(o.person);o.person=makePerson(o.c,o.lk);scene.add(o.person);o.key=key}
     if(o.tagN!==o.n+o.c){if(o.tag)scene.remove(o.tag);o.tag=nameTagPlain(o.n,safeCol(o.c));scene.add(o.tag);o.tagN=o.n+o.c}
-    const k=Math.min(1,dt*8);o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;o.y+=(o.ty-o.y)*k;let dh=o.th-o.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.h+=dh*k;o.steer=(o.steer||0)+((o.tst||0)-(o.steer||0))*k;
+    const k=Math.min(1,dt*8);const [ptx,ptz]=o.raw&&o.raw.fo?[o.tx,o.tz]:pred('o'+o.id,o.tx,o.tz,95,.45);o.x+=(ptx-o.x)*k;o.z+=(ptz-o.z)*k;o.y+=(o.ty-o.y)*k;let dh=o.th-o.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.h+=dh*k;o.steer=(o.steer||0)+((o.tst||0)-(o.steer||0))*k;
     o.mesh.visible=!(o.inside&&!o.fo);updateCarVis(o.mesh,{x:o.x,y:o.y,z:o.z,h:o.h,sp:o.sp,steer:o.steer,dep:o.dep,drv:!o.fo,lights:o.L,brake:false},dt);
     o.person.visible=o.fo&&!o.inside;o.tag.visible=!o.inside;
     if(o.fo){o.fx+=(o.tfx-o.fx)*k;o.fz+=(o.tfz-o.fz)*k;let d2=o.tfh-o.fh;d2=Math.atan2(Math.sin(d2),Math.cos(d2));o.fh+=d2*k;o.walkT+=o.wk?dt*8:0;updatePerson(o.person,o.fx,o.tfy,o.fz,o.fh,o.wk,o.walkT,o.it);o.tag.position.set(o.fx,o.tfy+2.6,o.fz)}
@@ -2418,7 +2503,7 @@ function hud(dt){
   if($('garage').classList.contains('open'))$('gcoins').textContent=fmt(S.coins);
   const d=new Date();$('phtime').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
   if($('phone').classList.contains('open')){if(phoneApp==='rad')drawMap(phoneRadar,3000);if(phoneApp==='tube'&&!watching){const k=[...others.values()].filter(o=>o.live).map(o=>o.id+o.n).join('|')+me.live;if(k!==tubeKey){tubeKey=k;renderPhone()}}}
-  syncBases();voiceVolumes();renderMob();
+  syncBases();voiceVolumes();renderMob();tradeTick();
   const it=started&&!anyModal()?interactTarget():null;const ie=$('interact');if(it){ie.style.display='block';ie.textContent=(MOB?'Кнопка «'+it.label.split(' ')[0].replace(/[:,]/g,'')+'»':'E')+' — '+it.label}else ie.style.display='none';
 }
 
@@ -2726,8 +2811,10 @@ const fakeEv=c=>({code:c,key:c,target:document.body,repeat:false,preventDefault(
   joy.addEventListener('pointermove',e=>{if(e.pointerId===pid)mv(e)});
   const up=e=>{if(e.pointerId!==pid)return;pid=null;setK(0,0)};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up);}
 const HOLD=new Set(['Space','ShiftLeft','KeyW','KeyS','DroneUp','DroneDn']);
+const MHELD=new Map();
+['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,e=>{const k=MHELD.get(e.pointerId);if(k===undefined)return;MHELD.delete(e.pointerId);if(![...MHELD.values()].includes(k)){keys[k]=false;document.querySelectorAll('[data-k="'+k+'"]').forEach(x=>x.classList.remove('on'))}},true));
 function bindMobBtn(b){const k=b.dataset.k;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();vib(12);if(HOLD.has(k)){keys[k]=true;b.classList.add('on')}else keyDown(fakeEv(k))});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();vib(12);if(HOLD.has(k)){keys[k]=true;MHELD.set(e.pointerId,k);b.classList.add('on')}else keyDown(fakeEv(k))});
   const rel=e=>{if(HOLD.has(k)){keys[k]=false;b.classList.remove('on')}};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel);b.addEventListener('pointerleave',rel)}
 document.querySelectorAll('#mtop button[data-k]').forEach(bindMobBtn);
 $('mMore').addEventListener('pointerdown',e=>{e.preventDefault();vib(10);$('mtop').classList.toggle('more')});
@@ -2744,11 +2831,11 @@ function renderMob(){if(!MOB||!started)return;let L;
   else if(me.drone)L=[['Digit3','Вернуть'],['DroneUp','Вверх'],['DroneDn','Вниз'],['KeyF','Фото'],['KeyR',me.rec?'Стоп':'Запись'],['KeyL',me.live?'Конец эфира':'Эфир'],['KeyC','Вид']];
   else if(me.inside)L=[['KeyE',eL||'Дейст.'],['KeyQ','Выйти'],['ShiftLeft','Бег'],['KeyC','Вид'],['KeyH','Аптечка']].concat(inRoom&&inRoom.info&&inRoom.info.own?[['KeyF','Мебель']]:[]);
   else if(me.foot)L=[['KeyQ','Сесть'],['KeyE',eL||'Войти'],['ShiftLeft','Бег'],['Digit1',me.item===1?'Убрать':'Камера'],['KeyF','Фото'],['KeyC','Вид'],['KeyR',me.rec?'Стоп':'Запись'],['KeyL',me.live?'Стоп эфир':'Эфир'],['Digit3','Дрон'],['KeyH','Аптечка']];
-  else L=[...((VEH.find(v=>v.id===S.cur)||{}).nodep?[]:[['KeyE',me.dep?'Поднять':'Якоря']]),['KeyF','Зонд'],['Space','Ручник'],['KeyQ','Выйти'],['KeyR','Забрать'],['KeyL','Фары'],['KeyC','Вид'],['KeyG','Гараж'],['KeyJ','Ремонт'],['KeyK','Тип зонда']].concat(hasRadarCar()?[['KeyY',me.radOn===false?'Радар вкл':'Радар выкл']]:[]);
+  else L=[...((VEH.find(v=>v.id===S.cur)||{}).nodep?[]:[['KeyE',me.dep?'Поднять':'Якоря']]),['KeyF','Зонд'],['Space','Ручник']].concat(me.probes.some(p=>Math.hypot(p.x-me.x,p.z-me.z)<20)?[['KeyR','Забрать']]:[],[['KeyQ','Выйти'],['KeyL','Фары'],['KeyC','Вид'],['KeyG','Гараж']],me.hp<me.stats.hp-.5&&S.items.rep>0?[['KeyJ','Ремонт']]:[],[['KeyK','Тип зонда']]).concat(hasRadarCar()?[['KeyY',me.radOn===false?'Радар вкл':'Радар выкл']]:[]);
   const sig=L.map(x=>x.join(':')).join('|');if(sig===mobSig)return;mobSig=sig;
   const MAXV=5,xs=L.length>MAXV+1;$('mbtns').classList.toggle('more',mbMore&&xs);
   $('mbtns').innerHTML=L.map(([k,n],i)=>`<button data-k="${k}" class="${HOLD.has(k)?'hold':''}${xs&&i>=MAXV?' xtra':''}">${esc(n)}</button>`).join('')+(xs?`<button class="mm" id="mbM" aria-label="Ещё">${mbMore?'×':'⋯'}</button>`:'');
-  $('mbtns').querySelectorAll('button[data-k]').forEach(bindMobBtn);
+  $('mbtns').querySelectorAll('button[data-k]').forEach(b=>{bindMobBtn(b);if(HOLD.has(b.dataset.k)&&keys[b.dataset.k])b.classList.add('on')});
   const mm=$('mbM');if(mm)mm.addEventListener('pointerdown',e=>{e.preventDefault();vib(10);mbMore=!mbMore;mobSig='';renderMob()})}
 
 {const tp=new Map();let pinch0=0,camD0=14;

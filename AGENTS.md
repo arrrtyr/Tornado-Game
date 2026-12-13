@@ -98,6 +98,7 @@ On every release:
   - Storm stages go cu → ts → sc → rot. Tornado types are in `TTYPES`, extra tornadoes in `W.xt`.
   - Warnings, fog, and admin weather overrides `W.wx`.
 - **Events:** `EVS` includes outbreak, bolt, money, grav, hail, night, x2, monster, spouts, meteor and parade. Seasons are winter, halloween, spring and summer.
+- **Trading:** both players open «🤝 Обмен»; offers (coins, cars except the sedan, probes, items) travel in each player's state; a hash of both offers must be confirmed by both before each side applies the swap locally.
 - **Other:** on-foot mode (Q), camera, photo, video, live stream (L), drone (3), phone (T), jobs, homes, NPCs, base interiors, garage, procedural music (N).
 - **Mobile:** joystick, up to 5 context buttons plus «⋯», top icons ☰ 📡 💬 ⋯ (⋯ holds 📱 ⛶ 👥 🎤 🎵 🎥 🏠 📋). Auto-fullscreen on Android. iPhone users should use «На экран Домой».
 
@@ -131,6 +132,7 @@ There are no unit tests. Use headless Chrome with Playwright.
 - v8.0–8.1: gradual deploy, anchor rip, radar button only with radar, probe telemetry, small close-range nick tags.
 - v8.2–8.4: car details (exhausts, mudflaps, arch trims, wipers, roof strobes, smoke), radar-truck details, lug nuts, interior screens and driver, 5 new liveries.
 - v8.5: houses get window frames, glass, porches and fences (instanced, only the nearest 260 houses via `placeHouseDetails`), windows glow at night (`hGlowIM`, `H_LIT`), more wall and roof colours.
+- v8.6: trading between players (`TR`, state field `tr`, `tradeTick`, modal `trademod`, «🤝 Обмен» in the server panel, `/trade ник`); admin give/admin/reset now work when the target is the host (`selfP`); season tint baked into ground vertex colours (overlay plane z-fought); client-side movement prediction `pred()` for tornadoes and other cars; keys released on blur; mobile hold buttons can't stick (`MHELD`); contextual «Забрать»/«Ремонт»; kits not wasted at full HP.
 
 ## Roadmap ideas
 
