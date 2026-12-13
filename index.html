@@ -131,6 +131,7 @@ body.cine #top,body.cine #bottom,body.cine #mapwrap,body.cine #chat,body.cine #i
 .err{color:#ff8f8f!important;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 #mob{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
 body.mobile.playing #mob{display:block}
+@media (max-height:500px){.box{padding:10px 12px;border-radius:12px;max-height:calc(100vh - 12px)}.modal{padding:6px}.box h2{font-size:20px;margin-bottom:2px}.box h3{font-size:15px}.box p{font-size:13px}.box button{padding:7px 11px;font-size:13px}.grid{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:8px}.card{padding:8px;gap:4px;font-size:13px}.card img{aspect-ratio:21/9}}
 #joyz{position:absolute;left:0;bottom:0;width:42%;height:64%;pointer-events:auto;touch-action:none}#joy.float{transition:none;opacity:.95}#joy{transition:left .15s,top .15s,opacity .2s}
 #joy{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:22px;width:150px;height:150px;border-radius:50%;background:rgba(20,40,36,.45);border:2px solid rgba(255,255,255,.18);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:rgba(255,122,26,.75);box-shadow:0 2px 10px rgba(0,0,0,.4)}
@@ -217,7 +218,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.8</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.9</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -1243,7 +1244,7 @@ function dropProbe(){
 function pickProbe(){
   let best=-1,bd=20;me.probes.forEach((p,i)=>{const d=Math.hypot(p.x-me.x,p.z-me.z);if(d<bd){bd=d;best=i}});
   if(best<0){toast('Рядом нет твоих зондов');return}
-  const p=me.probes.splice(best,1)[0];S.probes[p.t]=(S.probes[p.t]||0)+1;const mx=Math.round(p.mx||0);if(mx>=60){const pm=PRB.find(q=>q.id===p.t).mult;const bonus=Math.round(mx*6*pm*jobMul());addCoins(bonus,'Данные зонда: пик ветра '+mx+' км/ч')}save();renderProbeSel();toast('Зонд забран'+(mx>=60?' · записал '+mx+' км/ч':''));
+  const netN=me.probes.filter(q=>(q.mx||0)>=60).length;const p=me.probes.splice(best,1)[0];S.probes[p.t]=(S.probes[p.t]||0)+1;const mx=Math.round(p.mx||0);if(mx>=60){const pm=PRB.find(q=>q.id===p.t).mult;const nb=netN>=3?1.5:1;const bonus=Math.round(mx*6*pm*jobMul()*nb);addCoins(bonus,'Данные зонда: пик ветра '+mx+' км/ч'+(nb>1?' · сеть зондов ×1.5':''))}save();renderProbeSel();toast('Зонд забран'+(mx>=60?' · записал '+mx+' км/ч':''));
 }
 // ---------- on foot ----------
 function toggleFoot(){if(me.drone)recallDrone();
@@ -1486,7 +1487,7 @@ const net={owners:new Set(),stAt:new Map(),lastWAt:0,lost:false,rejoinN:0,ping:0
   myState(){const s={n:S.name||'Игрок',c:S.color,b:me.stats.body,v:S.cur,rd:me.stats.radar||'',ro:me.radOn===false?0:1,x:Math.round(me.x*10)/10,z:Math.round(me.z*10)/10,h:Math.round(me.h*100)/100,y:Math.round(me.y*10)/10,d:me.dep?Math.max(.02,Math.round(me.depT*50)/50):0,L:me.lights?1:0,st:Math.round(me.steer*100)/100,sp:Math.round(me.sp*10)/10,
     p:me.probes.map(p=>[Math.round(p.x),Math.round(p.z),p.t])};
     if(me.foot){s.fo=1;s.fx=Math.round(me.fx*10)/10;s.fz=Math.round(me.fz*10)/10;s.fh=Math.round(me.fh*100)/100;s.fy=Math.round(me.fy*10)/10;s.it=me.item;s.wk=Math.abs(me.fsp||0)>.5?1:0}
-    if(me.live)s.lv=1;if(me.drone)s.dr=[Math.round(me.drone.x*10)/10,Math.round(me.drone.y*10)/10,Math.round(me.drone.z*10)/10,Math.round(me.drone.h*100)/100];if(S.job)s.jb=S.job;if(myWarnReq)s.wq={lv:myWarnReq.lv,t:Math.round(myWarnReq.at)};if(voice.on)s.vc=1;s.lk=lookStr(S.look||defLook());if(S.skin)s.ks=S.skin;if(TR)s.tr={id:TR.id,to:TR.to,g:TR.give,ok:TR.ok||'',dn:TR.done||'',no:TR.no||0};if(me.inside&&me.inside.garage)s.in=1;if(amOwner())s.ad=1;if(me.inside)s.in=1;{const hb=me.hb.filter(a=>Date.now()-a[1]<15000).map(a=>a[0]);if(hb.length)s.hb=hb}return s},
+    if(me.live)s.lv=1;if(me.drone)s.dr=[Math.round(me.drone.x*10)/10,Math.round(me.drone.y*10)/10,Math.round(me.drone.z*10)/10,Math.round(me.drone.h*100)/100];if(S.job)s.jb=S.job;if(myWarnReq)s.wq={lv:myWarnReq.lv,t:Math.round(myWarnReq.at)};if(voice.on)s.vc=1;s.lk=lookStr(S.look||defLook());if(S.skin)s.ks=S.skin;if(TR)s.tr={id:TR.id,to:TR.to,g:TR.give,ok:TR.ok||'',dn:TR.done||'',no:TR.no||0};if(me.hp<me.stats.hp*.4&&!me.foot)s.dm=me.hp<me.stats.hp*.2?2:1;if(me.inside&&me.inside.garage)s.in=1;if(amOwner())s.ad=1;if(me.inside)s.in=1;{const hb=me.hb.filter(a=>Date.now()-a[1]<15000).map(a=>a[0]);if(hb.length)s.hb=hb}return s},
   chat(t){t=t.slice(0,120);addChat(S.name||'Я',t,S.color);if(this.isHost||this.mode!=='peer')botReply('me',t);
     if(this.mode==='peer'){if(this.isHost)this.broadcast({t:'chat',n:S.name,c:S.color,s:t});else if(this.hostConn&&this.hostConn.open)this.hostConn.send({t:'chat',s:t})}
     if(this.mode==='room')this.myChat={t:Date.now(),s:t}},
@@ -1536,7 +1537,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.8';
+const GAME_V='8.9';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1976,6 +1977,7 @@ function playerStep(dt){
     if(me.vh==null)me.vh=me.h;let dh=me.h-me.vh;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const grip=drift?1.1:road?9:((CARDEF[st.body]||{}).off?6:3.5);me.vh+=dh*Math.min(1,dt*grip);me.slip=dh;
     me.x+=Math.sin(me.vh)*me.sp*dt;me.z+=Math.cos(me.vh)*me.sp*dt;
     if(me.car&&me.car.userData.exhaust&&thr>0&&Math.abs(me.sp)<16&&Math.random()<dt*12){const e=me.car.localToWorld(me.car.userData.exhaust.clone());puff(e.x,e.y,e.z,'#9a9a9a',-Math.sin(me.h)*1.5,-Math.cos(me.h)*1.5,.35)}
+    {const hk=me.hp/me.stats.hp;if(me.car&&!me.wrecked&&hk<.4&&Math.random()<dt*(4+(.4-hk)*30)){const D=me.car.userData.D;const e=me.car.localToWorld(new THREE.Vector3(0,(D.yb||.5)+.9,D.L*.36));puff(e.x,e.y,e.z,hk<.2?'#2b2b2b':'#5a5a5a',(Math.random()-.5)*.6,(Math.random()-.5)*.6,hk<.2?.6:.45)}}
     if(drift&&Math.random()<dt*16){const bz=-(me.car?me.car.userData.D.L*.35:1.6);[-1,1].forEach(sd=>{const lx=sd*(me.car?me.car.userData.D.W/2:1);puff(me.x+Math.sin(me.h)*bz+Math.cos(me.h)*lx,.25,me.z+Math.cos(me.h)*bz-Math.sin(me.h)*lx,'#d8d8d8',0,0,.5)})}if(drift&&Math.abs(dh)>.25&&Math.random()<dt*10)splash(me.x,me.z,'#bdb5a6');
   }else{me.sp=0;const was=me.depT;me.depT=Math.min(1,me.depT+dt/Math.max(.3,st.dep||3));if(was<1&&me.depT>=1)toast('Деплой завершён: якоря держат на полную')}
   const acc=(me.sp-prev)/Math.max(dt,1e-3);me.pitch+=((-acc*.006)-me.pitch)*Math.min(1,dt*5);me.roll+=((me.steer*me.sp*.006+(me.slip||0)*.15)-me.roll)*Math.min(1,dt*5);if(!onRoad(me.x,me.z)&&me.y<.2&&Math.abs(me.sp)>4){const b=Math.min(.012,Math.abs(me.sp)*.0005)*((CARDEF[me.stats.body]||{}).off?.5:1);me.pitch+=Math.sin(time*7)*b*dt*8;me.roll+=Math.cos(time*5.3)*b*.6*dt*8}if(me.y>2&&!me.fly){me.roll+=dt*2.5*Math.sign(me.push.x||1);me.pitch+=dt*1.3}else if(me.y<=.01&&Math.abs(me.roll)>.6){me.roll*=.5;me.pitch*=.5}
@@ -2452,6 +2454,7 @@ function updateOthers(dt){
     o.person.visible=o.fo&&!o.inside;o.tag.visible=!o.inside;
     if(o.fo){o.fx+=(o.tfx-o.fx)*k;o.fz+=(o.tfz-o.fz)*k;let d2=o.tfh-o.fh;d2=Math.atan2(Math.sin(d2),Math.cos(d2));o.fh+=d2*k;o.walkT+=o.wk?dt*8:0;updatePerson(o.person,o.fx,o.tfy,o.fz,o.fh,o.wk,o.walkT,o.it);o.tag.position.set(o.fx,o.tfy+2.6,o.fz)}
     else o.tag.position.set(o.x,o.y+6,o.z);
+    if(o.raw&&o.raw.dm&&!o.inside&&Math.random()<dt*(o.raw.dm>1?10:5)){const D=o.mesh&&o.mesh.userData.D;const e=o.mesh?o.mesh.localToWorld(new THREE.Vector3(0,(D&&D.yb||.5)+.9,(D?D.L:4)*.36)):{x:o.x,y:o.y+1.5,z:o.z};puff(e.x,e.y,e.z,o.raw.dm>1?'#2b2b2b':'#5a5a5a',0,0,.5)}
     {const dd=otherDist(o);o.tag.visible=!o.inside&&dd<(me.foot&&o.fo?4.5:9);if(!o.fo)o.tag.position.y=o.y+3.2}
     while(o.pm.length>o.probes.length)scene.remove(o.pm.pop());
     o.probes.forEach((q,i)=>{if(!o.pm[i]){o.pm[i]=probeMesh(['lite','heavy','rocket'].includes(q[2])?q[2]:'lite',o.c);scene.add(o.pm[i])}o.pm[i].position.set(num(q[0]),0,num(q[1]))});

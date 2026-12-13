@@ -136,6 +136,7 @@ There are no unit tests. Use headless Chrome with Playwright.
 - v8.6: trading between players (`TR`, state field `tr`, `tradeTick`, modal `trademod`, «🤝 Обмен» in the server panel, `/trade ник`); admin give/admin/reset now work when the target is the host (`selfP`); season tint baked into ground vertex colours (overlay plane z-fought); client-side movement prediction `pred()` for tornadoes and other cars; keys released on blur; mobile hold buttons can't stick (`MHELD`); contextual «Забрать»/«Ремонт»; kits not wasted at full HP.
 - v8.7: floating mobile joystick (`#joyz`, the stick appears under the finger in the lower-left area), softer steering curve, throttle without accidental reverse; `/risk` keeps the clock. All admin commands checked as owner-host, owner-client and granted admin (test admall.js / admgr.js).
 - v8.8: daily tasks (`DQ_POOL`, save `S.dq`, progress via `dqProg` hooked into `addCoins` and tagged `addSilent(n,tag)`; button «🎯 Задания» / mobile 🎯; +10 000 for all three); auto quality `autoQ` (drops quality when fps < 22, manual choice sets `S.qLock`); trade buttons on top for phones.
+- v8.9: engine smoke when the car is below 40% HP (state field `dm` so others see it too); probe network bonus ×1.5 when 3+ deployed probes have data; compact modals on short (phone landscape) screens.
 
 ## Roadmap ideas
 
