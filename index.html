@@ -220,7 +220,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.7</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.8</div><div id="shour" style="color:#ffd166;font-size:13px">⏰ Каждый вечер 20:00–21:00 — штормовой час: награды +50%</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -1308,7 +1308,7 @@ function toggleMute(){S.mute=!S.mute;save();if(master)master.gain.value=S.mute?0
 // ================== UI helpers ==================
 function toast(t,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),3800);while($('toasts').children.length>(MOB?2:5))$('toasts').lastChild.remove()}
 let bannerT=0;function banner(h,p=''){$('banner').innerHTML='<h2></h2><p></p>';$('banner').firstChild.textContent=h;$('banner').lastChild.textContent=p;bannerT=4}
-function addCoins(n,why){if(n>0&&why&&why!=='админ'&&why!=='денежный дождь'&&why!=='осколок метеорита'){if(evOn('x2'))n*=2;else if(evOn('night')&&/фото|сним|съём/i.test(why))n*=2}if(n>0&&why&&isWeekend()&&!/^(админ|подарок|денежный)/.test(why))n=Math.round(n*1.25);if(n>0&&why&&!/^(админ|подарок|денежный|осколок)/.test(why)&&clanNear()){n=Math.round(n*1.1);why+=' · клан +10%'}S.coins+=n;save();if(why)toast('+'+fmt(n)+' · '+why,'money');if(n>0&&why&&!/^(админ|подарок)/.test(why)){dqProg(why,n);achWhy(why,n)}}
+function addCoins(n,why){if(n>0&&why&&why!=='админ'&&why!=='денежный дождь'&&why!=='осколок метеорита'){if(evOn('x2'))n*=2;else if(evOn('night')&&/фото|сним|съём/i.test(why))n*=2}if(n>0&&why&&isWeekend()&&!/^(админ|подарок|денежный)/.test(why))n=Math.round(n*1.25);if(n>0&&why&&!/^(админ|подарок|денежный|осколок)/.test(why)&&isStormHour()){n=Math.round(n*1.5);why+=' · штормовой час +50%'}if(n>0&&why&&!/^(админ|подарок|денежный|осколок)/.test(why)&&clanNear()){n=Math.round(n*1.1);why+=' · клан +10%'}S.coins+=n;save();if(why)toast('+'+fmt(n)+' · '+why,'money');if(n>0&&why&&!/^(админ|подарок)/.test(why)){dqProg(why,n);achWhy(why,n)}}
 function sysChat(t){const d=document.createElement('div');d.className='sys';d.textContent=t;$('log').append(d);trimLog(d)}
 function clanOf(n){if(n===(S.name||'Я'))return S.clan||'';for(const o of others.values())if(o.n===n)return cleanClan(o.raw&&o.raw.cl);return ''}
 function clanNear(){if(!S.clan)return false;const p=myPos();for(const o of others.values())if(o.raw&&cleanClan(o.raw.cl)===S.clan&&Math.hypot(o.tx-p.x,o.tz-p.z)<600)return true;return false}
@@ -1650,7 +1650,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='9.7';
+const GAME_V='9.8';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1965,6 +1965,7 @@ const ACH=[['earn','Заработать монет',[10000,100000,1000000,10000
 function acAdd(k,n){if(!started||!S.ac)return;const c=S.ac.c;c[k]=(c[k]||0)+n;for(const [id,name,goals,rew] of ACH){if(id!==k)continue;goals.forEach((g,i)=>{const key=id+i;if(c[k]>=g&&!S.ac.g.includes(key)){S.ac.g.push(key);S.coins+=rew[i];banner('🏆 Достижение!',name+': '+fmt(g)+' · +'+fmt(rew[i])+' монет');sysChat('Достижение: '+name+' '+fmt(g)+' (+'+fmt(rew[i])+')')}})}}
 const plLevel=()=>Math.floor(Math.sqrt(((S.ac&&S.ac.c.earn)||0)/4000))+1;
 const isWeekend=()=>{const d=new Date().getDay();return d===0||d===6};
+const isStormHour=()=>new Date().getHours()===20;let shWas=null;setInterval(()=>{const on=isStormHour();if(shWas!==null&&on!==shWas&&started){if(on){banner('ШТОРМОВОЙ ЧАС','До 21:00 все награды +50%');toast('⏰ Штормовой час: награды +50%!','money')}else toast('Штормовой час закончился. Завтра в 20:00 снова!')}shWas=on;const e=document.getElementById('shour');if(e)e.textContent=on?'⏰ Сейчас штормовой час: награды +50% до 21:00!':'⏰ Каждый вечер 20:00–21:00 — штормовой час: награды +50%'},20000);
 function achWhy(why,n){if(n>0)acAdd('earn',n);if(!why)return;if(/^Фото торнадо/.test(why))acAdd('ph',1);if(/Зонд в ядре/.test(why))acAdd('core',1);if(/ПЕРЕХВАТ/.test(why))acAdd('int',1);if(/спас/i.test(why))acAdd('resc',1);if(/^(метеоролог|грузчик|зарплата)/i.test(why))acAdd('job',1)}
 function achHTML(){const c=S.ac.c;const R=S.rec||{};return '<h3 style="margin-top:16px">🏅 Личные рекорды</h3><p style="font-size:14px">💨 Ветер в зонде: <b>'+(R.pw?R.pw+' км/ч':'—')+'</b> · 📷 Лучшее фото: <b>'+(R.ph?R.ph+' 🪙':'—')+'</b> · 🌪 Перехват: <b>'+(R.ic?'EF'+(R.ic-1):'—')+'</b>'+(S.clan?' · 🛡 Клан <b>['+esc(S.clan)+']</b>':' · 🛡 Клан: напиши в чат /clan ТЕГ')+'</p><h3 style="margin-top:16px">🏆 Достижения · уровень '+plLevel()+'</h3><p style="color:var(--dim);font-size:13px">Уровень растёт от всех заработанных монет. Друзья видят его в списке игроков (Tab).'+(isWeekend()?' <b style="color:#ffd166">Сейчас штормовые выходные: +25% монет!</b>':'')+'</p><div class="grid">'+ACH.map(([id,name,goals,rew])=>{const v=c[id]||0;let i=goals.findIndex(g=>v<g);const done=i<0;if(done)i=goals.length-1;const g=goals[i];
   return `<div class="card"><h3>${name}</h3><p>${done?'Все уровни пройдены':'Цель: '+fmt(g)+' · награда '+fmt(rew[i])}</p><div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div><p style="font-size:12px;color:var(--dim)">${fmt(Math.floor(v))} / ${fmt(g)} · ${'★'.repeat(goals.filter(q=>v>=q).length)}${'☆'.repeat(goals.filter(q=>v<q).length)}</p></div>`}).join('')+'</div>'}
@@ -2789,7 +2790,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(net.mode!=
 $('mDon').onclick=()=>openModal('donate');
 let codeKey='';
 function startGame(msg){
-  initAudio();musInit();setTheme('game');showcaseOff();mobSig='';document.body.classList.add('playing');$('menu').style.display='none';started=true;setTimeout(()=>{try{dqChip()}catch(e){}},50);if(isWeekend())setTimeout(()=>toast('🌪 Штормовые выходные: все награды +25%!','money'),6000);['top','mapwrap','chat','bottom'].forEach(i=>$(i).classList.remove('hide'));
+  initAudio();musInit();setTheme('game');showcaseOff();mobSig='';document.body.classList.add('playing');$('menu').style.display='none';started=true;setTimeout(()=>{try{dqChip()}catch(e){}},50);if(isWeekend())setTimeout(()=>toast('🌪 Штормовые выходные: все награды +25%!','money'),6000);if(isStormHour())setTimeout(()=>toast('⏰ Штормовой час до 21:00: награды +50%!','money'),8000);['top','mapwrap','chat','bottom'].forEach(i=>$(i).classList.remove('hide'));
   if('ontouchstart' in window)$('touch').style.display='flex';refreshAdminBtn();spawnAtBase();syncBases();setTimeout(()=>{if(started&&!me.inside)enterGarage()},50);
   banner('День '+W.day.n,msg||'Открой прогноз (P), купи зонды в гараже (G)');sysChat('Esc — меню, Enter — чат, /help — команды');
 }
