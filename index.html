@@ -841,7 +841,9 @@ function solidRoad(map){
 }
 const CST=[-700,-600,-500,-300,-200,-100,100,200,300,500,600,700],CSTL=815;
 const onCityStreet=(x,z)=>{if(Math.abs(x)>CSTL+6||Math.abs(z)>CSTL+6)return false;for(const s of CST){if(Math.abs(x-s)<6&&Math.abs(z)<CSTL)return true;if(Math.abs(z-s)<6&&Math.abs(x)<CSTL)return true}return false};
-const onRoad=(x,z)=>{const m=v=>((v%ROAD)+ROAD)%ROAD;const a=m(x),b=m(z);return a<7||a>ROAD-7||b<7||b>ROAD-7||onCityStreet(x,z)||BASES.some(site=>Math.abs(z-site.z-4)<4.5&&Math.abs(x-site.x-32*Math.sign(Math.round(site.x/ROAD)*ROAD-site.x))<2.1)};
+const onRoad=(x,z)=>{const m=v=>((v%ROAD)+ROAD)%ROAD;const a=m(x),b=m(z);return a<7||a>ROAD-7||b<7||b>ROAD-7||onCityStreet(x,z)||BASES.some(site=>Math.abs(x-site.x)<35&&Math.abs(z-site.z)<10&&(
+    (Math.abs(x-site.x+12)<4.5&&z-site.z>=-7&&z-site.z<-.5)||
+    (Math.abs(z-site.z-4)<4.5&&(x-site.x+12)*Math.sign(Math.round(site.x/ROAD)*ROAD-site.x)>=-4.5)))};
 
 // ---------- world objects ----------
 const HOUSES=[],TREES=[],SILOS=[];
@@ -1353,7 +1355,8 @@ function makeCar(body,color,stripe,radar,skin){
    [-1,1].forEach(sd=>{const a=box(.09,.09,.42,shirt,sd*.17,.06,.2);a.rotation.x=-.25;drv.add(a)});
    drv.position.set(dv[0],dv[1]-.18,dv[2]-.22);intG.add(drv);root.userData.drv=drv}
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(.35,.2),new THREE.MeshBasicMaterial({color:radar?'#3a8bd2':'#38d26b'}));scr.position.set(0,dv[1]+.06,dv[2]+.64);scr.rotation.set(.4,Math.PI,0);intG.add(scr);
-  root.userData.driver=new THREE.Vector3(dv[0],dv[1]+.32,dv[2]-.25);
+  const cabDims=cabProfile[body]||cabProfile.sedan;
+  root.userData.driver=new THREE.Vector3(dv[0],cabDims[4]+(cabDims[5]-cabDims[4])*.65,dv[2]+.03);
   // v9.3: premium interior on top vehicles: bucket seats with harness, roll cage, wide digital dash, ambient LEDs, carbon console, overhead switches
   if(PREMIUM_INT[body]){const acc=stripe||'#ff7a1a',ledM=new THREE.MeshBasicMaterial({color:acc}),cageM=std('#2a2d30',{metalness:.7,roughness:.35}),carbM=std('#1b1d20',{roughness:.35,metalness:.4}),lthM=std('#2a1f1a',{roughness:.6}),blk=std('#111',{roughness:.8});
    const y=dv[1],z=dv[2],rY=Math.max(...D.glass.map(p=>p[1]))-.07,fl=y-.6,hw=D.W/2-.22;
@@ -1383,10 +1386,10 @@ function makeCar(body,color,stripe,radar,skin){
     const pin=box(.008,.06,.009,stitch,dial.position.x+.012,dial.position.y+.014,dial.position.z-.01);pin.rotation.z=-.75;consoleG.add(pin)
   }
   // cockpit frame for inside view
-  const belt=Math.min(...D.glass.map(p=>p[1])),roofY=Math.max(...D.glass.map(p=>p[1]))+.04,ck=new THREE.Group(),fz0=dv[2]+.95;
+  const belt=cabDims[4],roofY=cabDims[5]+.055,ck=new THREE.Group(),fz0=cabDims[0];
   const hoodLen=Math.max(.3,D.L/2-fz0);ck.add(box(D.W-.1,.08,hoodLen,paint,0,belt-.04,fz0+hoodLen/2));
   [-1,1].forEach(s=>{const pl=box(.09,roofY-belt,.09,paint,s*(D.W/2-.12),(belt+roofY)/2,fz0-.05);pl.rotation.x=-.45;ck.add(pl);ck.add(box(.08,.75,2.2,paint,s*(D.W/2-.05),belt-.36,dv[2]-.1));ck.add(box(.06,.06,2.0,paint,s*(D.W/2-.12),roofY,dv[2]-.4))});
-  ck.add(box(D.W-.2,.05,1.9,std('#3a3633',{roughness:.9}),0,roofY+.03,dv[2]-.45),box(D.W-.2,.06,.06,paint,0,roofY,fz0-.25));
+  ck.add(box(D.W-.2,.05,1.4,std('#3a3633',{roughness:.9}),0,roofY+.03,dv[2]-.57),box(D.W-.2,.06,.06,paint,0,roofY,fz0-.25));
   ck.visible=false;bodyG.add(ck);root.userData.ck=ck;
   // realism details
   {const plate=new THREE.MeshStandardMaterial({map:plateTex,roughness:.5});const pz=D.L/2+(D.armor||D.truck?.08:.14),py=D.yb+(D.armor?.45:.3);
@@ -1536,15 +1539,28 @@ function rebuildMyPerson(){if(me.person){const v=me.person.visible;scene.remove(
 function makeBase(color,name,slot){
   const g=new THREE.Group();const pad=new THREE.Mesh(new THREE.BoxGeometry(60,.04,60),std('#8d8f8c',{roughness:.95}));pad.position.y=.02;pad.receiveShadow=true;g.add(pad);
   const site=BASES[slot],side=Math.sign(Math.round(site.x/ROAD)*ROAD-site.x);
-  const entry=box(4.1,.044,9,lam('#45494d'),side*32,.022,4);
+  const x0=-12-side*4.5,x1=34*side,mid=(x0+x1)/2,len=Math.abs(x1-x0);
+  const pavement=new THREE.MeshLambertMaterial({color:0x15191d}),line=lam('#ece7d7');
+  const entry=box(len,.047,9,pavement,mid,.0235,4);
+  g.add(box(9,.047,6.55,pavement,-12,.0235,-3.77));
+  for(const edge of [-1,1])g.add(box(.15,.01,6.55,line,-12+edge*4.3,.054,-3.77));
+  const marking=canvasTex(256,256,c=>{
+    c.fillStyle='#ffe59b';c.beginPath();c.moveTo(220,128);c.lineTo(126,43);c.lineTo(126,99);c.lineTo(32,99);c.lineTo(32,157);c.lineTo(126,157);c.lineTo(126,213);c.closePath();c.fill()
+  });
+  const arrow=new THREE.Mesh(new THREE.PlaneGeometry(4,4),new THREE.MeshBasicMaterial({map:marking,transparent:true,depthWrite:false}));
+  arrow.rotation.x=-Math.PI/2;arrow.rotation.z=side>0?0:Math.PI;arrow.position.set(-12+side*5,.061,4);g.add(arrow);
   entry.receiveShadow=true;g.add(entry);
-  for(const edge of [-1,1])g.add(box(4,.012,.16,lam('#f5f2da'),side*32,.05,4+edge*4.15));
+  g.add(box(len,.012,.16,line,mid,.055,8.3),box(len-9,.012,.16,line,mid+4.5*side,.055,-.3),box(.16,.012,8.6,line,x0,.055,4));
+  const buildingStart=g.children.length;
   const col=std(color,{roughness:.6});
   const shed=box(18,8,14,std('#c9cbc6',{roughness:.7}),-12,4,-14);shed.receiveShadow=true;g.add(shed);
   g.add(box(18.6,.5,14.6,col,-12,8.2,-14),box(10,6.4,.2,std('#5b5f61',{metalness:.5}),-12,3.3,-6.9));
   for(let k=0;k<6;k++)g.add(box(9.8,.06,.22,steelM,-12,.8+k*1,-6.8));
+  const garageWalls=new THREE.Group();garageWalls.add(...g.children.slice(buildingStart));g.add(garageWalls);
+  g.userData.garageWalls=garageWalls;
+  g.userData.garageBox=new THREE.Box3(new THREE.Vector3(site.x-21.6,0,site.z-21.6),new THREE.Vector3(site.x-2.4,8.65,site.z-6.4));
   g.add(cyl(.12,.12,12,steelM,14,6,-14));const flag=box(.05,1.6,2.6,col,14,11.2,-12.7);g.add(flag);g.userData.flag=flag;
-  const H=new THREE.Mesh(new THREE.RingGeometry(5,5.6,32),new THREE.MeshBasicMaterial({color:'#f2f2f2'}));H.rotation.x=-Math.PI/2;H.position.set(10,.055,10);g.add(H);
+  const H=new THREE.Mesh(new THREE.RingGeometry(5,5.6,32),new THREE.MeshBasicMaterial({color:'#f2f2f2'}));H.rotation.x=-Math.PI/2;H.position.set(10,.055,18);g.add(H);
   const tag=nameTag('База '+name,color);tag.position.set(-12,11.5,-14);tag.scale.set(16,4,1);g.add(tag);
   g.add(box(3,2.4,2,std('#3d6b3a'),4,1.2,-16),box(1.2,3.2,1.2,std('#c84b2f'),8,1.6,-18));
   return g;
@@ -3520,7 +3536,7 @@ function enterGarage(){const b=BASES[me.slot];if(!b)return;if(me.rec)toggleRec()
   me.x=b.x-12;me.z=b.z-1;me.h=0;me.sp=0;me.y=0;me.vy=0;me.dep=false;me.push.x=me.push.z=0;
   buildRoom('base',{color:S.color,own:true});insideCam.ok=false;me.inside={kind:'base',idx:me.slot,garage:true};me.hp=me.stats.hp;
   toast('Ты в своём гараже: тут безопасно, машина починена. E — меню гаража, W — выехать, Q — выйти из машины')}
-function exitGarage(){if(!me.inside||!me.inside.garage)return;me.inside=null;const b=BASES[me.slot];me.x=b.x-12;me.z=b.z-1;me.h=0;me.sp=6;toast('Выехал из гаража')}
+function exitGarage(){if(!me.inside||!me.inside.garage)return;me.inside=null;const b=BASES[me.slot];me.x=b.x-12;me.z=b.z-1;me.h=me.vh=0;me.camYaw=0;me.sp=6;cam.position.set(me.x,6,me.z-14);toast('Выехал из гаража')}
 function refreshGarageRoom(){if(me.inside&&me.inside.kind==='base'&&inRoom&&inRoom.info.own){const g=me.inside.garage;buildRoom('base',inRoom.info);if(!g&&me.inPerson)inScene.add(me.inPerson)}}
 function garageCamera(dt){const r=inRoom;if(!r)return;const c=r.carM;const tx=-3.5+Math.sin(time*.2)*1.5,tz=r.D/2-1.2;cam.position.set(tx,3.4,tz);cam.lookAt(2.5,1.1,2)}
 function nearHouse(px,pz){let best=null,bd=1e9;for(let i=0;i<HOUSES.length;i++){const h=HOUSES[i];if(h.dead||h.svc)continue;const d=Math.hypot(px-h.x,pz-h.z)-Math.max(h.w,h.d)*.55;if(d<2.6&&d<bd){bd=d;best=i}}return best}
@@ -3679,6 +3695,18 @@ function showcaseStep(dt){
 function showcaseOff(){toggleShow(false);if(scCar){scene.remove(scCar);scCar=null;scIdx=-1}me.car.visible=true;scLabel.style.display='none'}
 // ================== main loop ==================
 const camLook=new THREE.Vector3();
+const cameraRay=new THREE.Ray(),garageHit=new THREE.Vector3();
+function keepGarageView(x,y,z){
+  cameraRay.origin.copy(cam.position);
+  cameraRay.direction.set(x,y+1,z).sub(cam.position);
+  const range=cameraRay.direction.lengthSq();cameraRay.direction.normalize();
+  for(const {mesh} of baseMeshes.values()){
+    const {garageWalls,garageBox}=mesh.userData;
+    const blocked=started&&!me.inside&&!me.drone&&!me.free&&(garageBox.containsPoint(cam.position)||
+      (cameraRay.intersectBox(garageBox,garageHit)&&garageHit.distanceToSquared(cam.position)<range));
+    garageWalls.visible=!blocked
+  }
+}
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   try{
@@ -3691,16 +3719,18 @@ function loop(now){
   if(me.y>.5&&!me.fly){me.car.rotation.z=Math.sin(time*5)*.6;me.car.rotation.x=Math.cos(time*4)*.4}else{me.car.rotation.z=0;me.car.rotation.x=0}
   if(me.wrecked>0&&!me.foot)me.car.rotation.z=Math.PI;
   if(me.foot){me.person.visible=me.cam!==2;updatePerson(me.person,me.fx,me.fy,me.fz,me.fh,Math.abs(me.fsp||0)>.3,me.walkT,me.item)}
+  // r128 localToWorld reads matrixWorld before the renderer updates it.
+  me.car.updateWorldMatrix(true,false);
   spots.forEach((s,i)=>{s.intensity=me.lights&&!(i===0&&me.car.userData.badOld)?(Q()>=3?5:2.6):0;if(me.lights){const D=me.car.userData.D;me.car.localToWorld(s.position.set((i?1:-1)*D.W*.33,1.0,D.L/2+.2));me.car.localToWorld(s.target.position.set((i?1:-1)*2,0,40))}});
   syncMyProbes();updateOthers(dt);updateTornadoVis(dt);droneVis(dt);updateOtherDrones();if(started){liveStep(dt);jobTick(dt);meteoTick(dt);rescueTick(dt);if(!PEDS.length)initNpc();npcStep(dt);carCargo();placingStep()}
-  { const inside=me.cam===2&&started&&!me.foot;me.car.userData.shell.forEach(m=>m.visible=!inside);(me.car.userData.ws||[]).forEach(m=>m.visible=!inside);me.car.userData.ck.visible=inside; }
+  { const inside=me.cam===2&&started&&!me.foot;me.car.userData.shell.forEach(m=>m.visible=!inside);(me.car.userData.ws||[]).forEach(m=>m.visible=!inside);me.car.userData.ck.visible=inside;if(me.car.userData.drv)me.car.userData.drv.visible=!inside&&!me.foot&&!me.inside; }
   const c=me.cam;$('cockpit').style.display=c===2&&started&&!me.foot?'block':'none';
   const t=W.tor;
   const px=me.foot?me.fx:me.x,py=me.foot?me.fy:me.y,pz=me.foot?me.fz:me.z,ph=me.foot?me.fh:me.h;
   if(me.free){}
   else if(!started){showcaseStep(dt)}
   else if(me.drone&&me.foot&&droneMesh){droneCamera()}
-  else if(c===2&&!me.foot){me.car.localToWorld(tmpV.copy(me.car.userData.driver));cam.position.copy(tmpV);me.car.localToWorld(camLook.set(me.car.userData.driver.x*.3,me.car.userData.driver.y-.2,40));cam.lookAt(camLook)}
+  else if(c===2&&!me.foot){me.car.localToWorld(tmpV.copy(me.car.userData.driver));cam.position.copy(tmpV);me.car.localToWorld(camLook.set(me.car.userData.driver.x*.3,me.car.userData.driver.y-3.4,40));cam.lookAt(camLook)}
   else if(c===2&&me.foot){cam.position.set(px,py+1.75,pz);cam.lookAt(px+Math.sin(ph)*20,py+1.6+(me.item===1&&t?6:0),pz+Math.cos(ph)*20)}
   else{
     const dd=me.foot?Math.min(me.camD,22):me.camD;
@@ -3710,6 +3740,7 @@ function loop(now){
     cam.position.lerp(desired,Math.min(1,dt*(me.cmode?14:5)));if(cam.position.y<1.2)cam.position.y=1.2;
     if(c===3&&t)cam.lookAt(t.x,70,t.z);else cam.lookAt(px,py+(me.foot?1.6:1.8),pz);
   }
+  keepGarageView(px,py,pz);
   sun.position.set(px-200,320,pz+150);sun.target.position.set(px,0,pz);if(!started&&scCar)sun.target.position.copy(scCar.position);
   sky.position.copy(cam.position);overcast.position.x=cam.position.x;overcast.position.z=cam.position.z;cloudTex.offset.x+=dt*.002;
   gasVis(dt);cargoMark();
