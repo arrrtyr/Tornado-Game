@@ -219,7 +219,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.0</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.1</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -346,7 +346,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div class="modal" id="dqmod"><div class="box">
   <button class="x" data-close>Закрыть</button>
-  <h2>🎯 Задания дня</h2>
+  <h2>🎯 Задания и достижения</h2>
   <div id="dqbody"></div>
 </div></div>
 <div class="modal" id="trademod"><div class="box">
@@ -407,7 +407,7 @@ S=Object.assign(freshSave(),S);
 if(Array.isArray(S.radars)){const m={mini:'r_mini',xband:'r_x',rx:'r_rx'};S.radars.forEach(r=>{if(m[r]&&!S.owned[m[r]])S.owned[m[r]]={e:0,a:0,k:0}});delete S.radars;delete S.rad}
 const ACK='shtorm-accounts-v1';let ACC;try{ACC=JSON.parse(localStorage.getItem(ACK))}catch(e){ACC=null}
 if(!ACC||typeof ACC.users!=='object')ACC={users:{},cur:null};
-function fixSave(x){x=Object.assign(freshSave(),x||{});x.items=Object.assign({med:0,rep:0,nrg:0,drone:1},x.items||{});if(!Array.isArray(x.skins))x.skins=[];if(!['gold','chrome','carbon','camo','neon','flame','zebra','storm','sunset','pixel'].includes(x.skin))x.skin='';x.look=Object.assign({sk:1,h:1,hc:1,e:0,m:0,p:0,t:0,b:0},x.look||{});x.pu=Object.assign({hp:0,run:0,grip:0,lens:0},x.pu||{});if(!x.cond||typeof x.cond!=='object'||Array.isArray(x.cond))x.cond={};if(!VEH.find(v=>v.id===x.cur)||!x.owned[x.cur])x.cur='sedan';return x}
+function fixSave(x){x=Object.assign(freshSave(),x||{});x.items=Object.assign({med:0,rep:0,nrg:0,drone:1},x.items||{});if(!Array.isArray(x.skins))x.skins=[];if(!['gold','chrome','carbon','camo','neon','flame','zebra','storm','sunset','pixel'].includes(x.skin))x.skin='';x.look=Object.assign({sk:1,h:1,hc:1,e:0,m:0,p:0,t:0,b:0},x.look||{});x.pu=Object.assign({hp:0,run:0,grip:0,lens:0},x.pu||{});if(!x.cond||typeof x.cond!=='object'||Array.isArray(x.cond))x.cond={};if(!x.ac||typeof x.ac!=='object')x.ac={};if(!x.ac.c||typeof x.ac.c!=='object')x.ac.c={};if(!Array.isArray(x.ac.g))x.ac.g=[];if(!VEH.find(v=>v.id===x.cur)||!x.owned[x.cur])x.cur='sedan';return x}
 if(ACC.cur&&ACC.users[ACC.cur])S=fixSave(ACC.users[ACC.cur].save);else{ACC.cur=null;S=fixSave(S)}
 function save(){ACC.at=Date.now();try{cloudPush()}catch(e){}try{if(ACC.cur&&ACC.users[ACC.cur]){ACC.users[ACC.cur].save=S;ACC.users[ACC.cur].n=S.name;localStorage.setItem(ACK,JSON.stringify(ACC))}else localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
 function cyrb(str,seed){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
@@ -1272,7 +1272,7 @@ function toggleMute(){S.mute=!S.mute;save();if(master)master.gain.value=S.mute?0
 // ================== UI helpers ==================
 function toast(t,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),3800);while($('toasts').children.length>(MOB?2:5))$('toasts').lastChild.remove()}
 let bannerT=0;function banner(h,p=''){$('banner').innerHTML='<h2></h2><p></p>';$('banner').firstChild.textContent=h;$('banner').lastChild.textContent=p;bannerT=4}
-function addCoins(n,why){if(n>0&&why&&why!=='админ'&&why!=='денежный дождь'&&why!=='осколок метеорита'){if(evOn('x2'))n*=2;else if(evOn('night')&&/фото|сним|съём/i.test(why))n*=2}S.coins+=n;save();if(why)toast('+'+fmt(n)+' · '+why,'money');if(n>0&&why&&!/^(админ|подарок)/.test(why))dqProg(why,n)}
+function addCoins(n,why){if(n>0&&why&&why!=='админ'&&why!=='денежный дождь'&&why!=='осколок метеорита'){if(evOn('x2'))n*=2;else if(evOn('night')&&/фото|сним|съём/i.test(why))n*=2}if(n>0&&why&&isWeekend()&&!/^(админ|подарок|денежный)/.test(why))n=Math.round(n*1.25);S.coins+=n;save();if(why)toast('+'+fmt(n)+' · '+why,'money');if(n>0&&why&&!/^(админ|подарок)/.test(why)){dqProg(why,n);achWhy(why,n)}}
 function sysChat(t){const d=document.createElement('div');d.className='sys';d.textContent=t;$('log').append(d);trimLog(d)}
 function addChat(n,t,c){const d=document.createElement('div');const b=document.createElement('b');b.textContent=n+': ';b.style.color=safeCol(c);d.append(b,document.createTextNode(t));$('log').append(d);trimLog(d)}
 function trimLog(d){const mx=MOB?3:8;while($('log').children.length>mx)$('log').firstChild.remove();setTimeout(()=>d.remove(),MOB?12000:45000)}
@@ -1425,8 +1425,8 @@ function renderGarage(){
 // v9: fuel, washing and part repair
 const FUELP=3,WASHP=120;
 const fuelCost=()=>Math.ceil((100-cnd().f)*FUELP);
-function doRefuel(){const c=cnd(),p=fuelCost();if(c.f>=99.5){toast('Бак и так полный');return}if(S.coins<p){const can=Math.floor(S.coins/FUELP);if(can<1){toast('Не хватает монет','bad');return}c.f+=can;S.coins-=can*FUELP;toast('Заправлено на '+can+'%','money')}else{S.coins-=p;c.f=100;toast('Полный бак! −'+fmt(p),'money')}save()}
-function doWash(){const c=cnd();if(c.d<.03){toast('Машина и так чистая');return}if(S.coins<WASHP){toast('Не хватает монет','bad');return}S.coins-=WASHP;c.d=0;save();toast('Машина помыта! Блестит','money')}
+function doRefuel(){const c=cnd(),p=fuelCost();if(c.f>=99.5){toast('Бак и так полный');return}if(S.coins<p){const can=Math.floor(S.coins/FUELP);if(can<1){toast('Не хватает монет','bad');return}c.f+=can;S.coins-=can*FUELP;toast('Заправлено на '+can+'%','money')}else{S.coins-=p;c.f=100;toast('Полный бак! −'+fmt(p),'money');acAdd('fuel',1)}save()}
+function doWash(){const c=cnd();if(c.d<.03){toast('Машина и так чистая');return}if(S.coins<WASHP){toast('Не хватает монет','bad');return}S.coins-=WASHP;c.d=0;save();toast('Машина помыта! Блестит','money');acAdd('wash',1)}
 function callFuel(){const c=cnd();if(S.coins<500){c.f=Math.max(c.f,8);toast('Денег нет: заправщик залил 8% в долг');save();return}S.coins-=500;c.f=Math.max(c.f,25);save();toast('Заправщик приехал: +25% бензина (−500)','money')}
 const partBase=()=>150+(VEH.find(v=>v.id===S.cur)||{price:0}).price*.02;
 const PARTS=[['pe','Двигатель','медленнее разгон и скорость, 100% = не заводится',1.2],['pw','Колёса','машину тянет в стороны, ниже скорость',.7],['ps','Подвеска','хуже держит дорогу на поворотах',.8]];
@@ -1439,7 +1439,7 @@ function switchCar(id){S.cur=id;me.hp=vStats(id).hp;me.dep=false;buildMyCar();re
 function gAct(a){
   const [c,x,y]=a.split(':');
   if(c==='use')switchCar(x);
-  if(c==='fix'&&me.inside&&me.inside.garage){const p=partCost(x);if(S.coins>=p){S.coins-=p;cnd()[x]=0;toast('Починено!','money')}}
+  if(c==='fix'&&me.inside&&me.inside.garage){const p=partCost(x);if(S.coins>=p){S.coins-=p;cnd()[x]=0;toast('Починено!','money');acAdd('fix',1)}}
   if(c==='fixc'&&me.inside&&me.inside.garage){const cc=cnd();if(cc[x]>50){cc[x]=50;toast('Дешёвый ремонт: деталь работает, но изношена на 50%')}}
   if(c==='fixsc'&&me.inside&&me.inside.garage){const p=scrCost();if(S.coins>=p){S.coins-=p;cnd().sc=[];toast('Царапины закрашены','money')}}
   if(c==='fuel')doRefuel();if(c==='wash')doWash();if(['fix','fixc','fixsc','wash'].includes(c))refreshGarageRoom();
@@ -1562,7 +1562,7 @@ const net={owners:new Set(),stAt:new Map(),lastWAt:0,lost:false,rejoinN:0,ping:0
   myState(){const s={n:S.name||'Игрок',c:S.color,b:me.stats.body,v:S.cur,rd:me.stats.radar||'',ro:me.radOn===false?0:1,x:Math.round(me.x*10)/10,z:Math.round(me.z*10)/10,h:Math.round(me.h*100)/100,y:Math.round(me.y*10)/10,d:me.dep?Math.max(.02,Math.round(me.depT*50)/50):0,L:me.lights?1:0,st:Math.round(me.steer*100)/100,sp:Math.round(me.sp*10)/10,
     p:me.probes.map(p=>[Math.round(p.x),Math.round(p.z),p.t])};
     if(me.foot){s.fo=1;s.fx=Math.round(me.fx*10)/10;s.fz=Math.round(me.fz*10)/10;s.fh=Math.round(me.fh*100)/100;s.fy=Math.round(me.fy*10)/10;s.it=me.item;s.wk=Math.abs(me.fsp||0)>.5?1:0}
-    if(me.live)s.lv=1;if(me.drone)s.dr=[Math.round(me.drone.x*10)/10,Math.round(me.drone.y*10)/10,Math.round(me.drone.z*10)/10,Math.round(me.drone.h*100)/100];if(S.job)s.jb=S.job;if(myWarnReq)s.wq={lv:myWarnReq.lv,t:Math.round(myWarnReq.at)};if(voice.on)s.vc=1;s.lk=lookStr(S.look||defLook());if(S.skin)s.ks=S.skin;if(TR)s.tr={id:TR.id,to:TR.to,g:TR.give,ok:TR.ok||'',dn:TR.done||'',no:TR.no||0};if(me.hp<me.stats.hp*.4&&!me.foot)s.dm=me.hp<me.stats.hp*.2?2:1;{const c=cnd();if(c.d>.04)s.di=Math.round(c.d*20)/20;if(c.sc.length)s.sc=c.sc}if(me.inside&&me.inside.garage)s.in=1;if(amOwner())s.ad=1;if(me.inside)s.in=1;{const hb=me.hb.filter(a=>Date.now()-a[1]<15000).map(a=>a[0]);if(hb.length)s.hb=hb}return s},
+    if(me.live)s.lv=1;if(me.drone)s.dr=[Math.round(me.drone.x*10)/10,Math.round(me.drone.y*10)/10,Math.round(me.drone.z*10)/10,Math.round(me.drone.h*100)/100];if(S.job)s.jb=S.job;if(myWarnReq)s.wq={lv:myWarnReq.lv,t:Math.round(myWarnReq.at)};if(voice.on)s.vc=1;s.lk=lookStr(S.look||defLook());s.pl=plLevel();if(S.skin)s.ks=S.skin;if(TR)s.tr={id:TR.id,to:TR.to,g:TR.give,ok:TR.ok||'',dn:TR.done||'',no:TR.no||0};if(me.hp<me.stats.hp*.4&&!me.foot)s.dm=me.hp<me.stats.hp*.2?2:1;{const c=cnd();if(c.d>.04)s.di=Math.round(c.d*20)/20;if(c.sc.length)s.sc=c.sc}if(me.inside&&me.inside.garage)s.in=1;if(amOwner())s.ad=1;if(me.inside)s.in=1;{const hb=me.hb.filter(a=>Date.now()-a[1]<15000).map(a=>a[0]);if(hb.length)s.hb=hb}return s},
   chat(t){t=t.slice(0,120);addChat(S.name||'Я',t,S.color);if(this.isHost||this.mode!=='peer')botReply('me',t);
     if(this.mode==='peer'){if(this.isHost)this.broadcast({t:'chat',n:S.name,c:S.color,s:t});else if(this.hostConn&&this.hostConn.open)this.hostConn.send({t:'chat',s:t})}
     if(this.mode==='room')this.myChat={t:Date.now(),s:t}},
@@ -1612,7 +1612,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='9.0';
+const GAME_V='9.1';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1915,12 +1915,23 @@ function dqGet(){const day=dqDay();if(!S.dq||S.dq.d!==day){let h=0;const str=day
 function dqProg(why,n,tag){if(!started)return;const dq=dqGet();let ch=false;
   for(const t of dq.t){if(t[2])continue;const q=DQ_POOL.find(x=>x.id===t[0]);if(!q)continue;let add=0;
     if(q.earn)add=n;else if(q.tag)add=tag===q.tag?n:0;else if(q.m&&why&&q.m(why))add=1;
-    if(add){t[1]=Math.min(q.goal,t[1]+add);ch=true;if(t[1]>=q.goal){t[2]=1;S.coins+=q.r;banner('🎯 Задание выполнено!',q.n+' · +'+fmt(q.r)+' монет');sysChat('Задание дня выполнено: '+q.n+' (+'+fmt(q.r)+')');
+    if(add){t[1]=Math.min(q.goal,t[1]+add);ch=true;if(t[1]>=q.goal){t[2]=1;S.coins+=q.r;acAdd('dq',1);banner('🎯 Задание выполнено!',q.n+' · +'+fmt(q.r)+' монет');sysChat('Задание дня выполнено: '+q.n+' (+'+fmt(q.r)+')');
       if(dq.t.every(x=>x[2])){S.coins+=10000;setTimeout(()=>banner('🏆 Все задания дня выполнены!','Бонус +10 000 монет. Новые задания завтра'),3500)}}}}
   if(ch){save();if($('dqmod').classList.contains('open'))renderDQ();dqChip()}}
+// v9.1: achievements (tiers with rewards), player level from lifetime earnings, weekend bonus
+const ACH=[['earn','Заработать монет',[10000,100000,1000000,10000000],[1000,5000,25000,100000]],['ph','Фото торнадо',[1,25,100],[500,4000,15000]],['core','Зонд в ядре торнадо',[1,10,50],[1500,8000,30000]],
+  ['int','Перехват торнадо',[1,5,25],[3000,15000,50000]],['resc','Спасти людей',[1,10,50],[1000,8000,30000]],['km','Проехать км',[10,100,1000],[1000,6000,30000]],['radar','Монет от радара',[1000,20000,200000],[1000,6000,25000]],
+  ['live','Монет из эфира',[100,2000,20000],[500,4000,20000]],['wash','Помыть машину',[1,10],[300,2000]],['fuel','Заправиться',[1,25],[300,3000]],['fix','Починить деталь',[1,20],[500,4000]],
+  ['dq','Задания дня',[3,30,150],[1000,8000,30000]],['trade','Обмены с игроками',[1,10],[1000,6000]],['job','Смены на работе',[1,20],[500,5000]]];
+function acAdd(k,n){if(!started||!S.ac)return;const c=S.ac.c;c[k]=(c[k]||0)+n;for(const [id,name,goals,rew] of ACH){if(id!==k)continue;goals.forEach((g,i)=>{const key=id+i;if(c[k]>=g&&!S.ac.g.includes(key)){S.ac.g.push(key);S.coins+=rew[i];banner('🏆 Достижение!',name+': '+fmt(g)+' · +'+fmt(rew[i])+' монет');sysChat('Достижение: '+name+' '+fmt(g)+' (+'+fmt(rew[i])+')')}})}}
+const plLevel=()=>Math.floor(Math.sqrt(((S.ac&&S.ac.c.earn)||0)/4000))+1;
+const isWeekend=()=>{const d=new Date().getDay();return d===0||d===6};
+function achWhy(why,n){if(n>0)acAdd('earn',n);if(!why)return;if(/^Фото торнадо/.test(why))acAdd('ph',1);if(/Зонд в ядре/.test(why))acAdd('core',1);if(/ПЕРЕХВАТ/.test(why))acAdd('int',1);if(/спас/i.test(why))acAdd('resc',1);if(/^(метеоролог|грузчик|зарплата)/i.test(why))acAdd('job',1)}
+function achHTML(){const c=S.ac.c;return '<h3 style="margin-top:16px">🏆 Достижения · уровень '+plLevel()+'</h3><p style="color:var(--dim);font-size:13px">Уровень растёт от всех заработанных монет. Друзья видят его в списке игроков (Tab).'+(isWeekend()?' <b style="color:#ffd166">Сейчас штормовые выходные: +25% монет!</b>':'')+'</p><div class="grid">'+ACH.map(([id,name,goals,rew])=>{const v=c[id]||0;let i=goals.findIndex(g=>v<g);const done=i<0;if(done)i=goals.length-1;const g=goals[i];
+  return `<div class="card"><h3>${name}</h3><p>${done?'Все уровни пройдены':'Цель: '+fmt(g)+' · награда '+fmt(rew[i])}</p><div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div><p style="font-size:12px;color:var(--dim)">${fmt(Math.floor(v))} / ${fmt(g)} · ${'★'.repeat(goals.filter(q=>v>=q).length)}${'☆'.repeat(goals.filter(q=>v<q).length)}</p></div>`}).join('')+'</div>'}
 function dqChip(){const dq=dqGet();const n=dq.t.filter(t=>t[2]).length;const b=$('bQ');if(b)b.textContent='🎯 Задания '+n+'/'+dq.t.length}
 function renderDQ(){const dq=dqGet();$('dqbody').innerHTML=`<p style="color:var(--dim)">Три задания на сегодня. За каждое монеты, за все три ещё +10 000. Завтра будут новые.</p><div>${dq.t.map(t=>{const q=DQ_POOL.find(x=>x.id===t[0]);if(!q)return'';const pc=Math.round(t[1]/q.goal*100);
-  return `<div style="display:flex;flex-direction:column;gap:6px;padding:10px 4px;border-bottom:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${t[2]?'✅':'⬜'} ${esc(q.n)}</b><span style="color:#ffd166">+${fmt(q.r)}</span></div><div style="height:8px;background:#0006;border-radius:4px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${t[2]?'#5cd67a':'#ff9a3c'}"></div></div><span style="color:var(--dim);font-size:12px">${q.goal>10?fmt(Math.floor(t[1]))+' / '+fmt(q.goal):Math.floor(t[1])+' / '+q.goal}</span></div>`}).join('')}</div>`}
+  return `<div style="display:flex;flex-direction:column;gap:6px;padding:10px 4px;border-bottom:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${t[2]?'✅':'⬜'} ${esc(q.n)}</b><span style="color:#ffd166">+${fmt(q.r)}</span></div><div style="height:8px;background:#0006;border-radius:4px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${t[2]?'#5cd67a':'#ff9a3c'}"></div></div><span style="color:var(--dim);font-size:12px">${q.goal>10?fmt(Math.floor(t[1]))+' / '+fmt(q.goal):Math.floor(t[1])+' / '+q.goal}</span></div>`}).join('')}</div>`;$('dqbody').insertAdjacentHTML('beforeend',achHTML())}
 // ================== trading between players ==================
 // Trade state travels in each player's own state packet (field tr), so it works in PeerJS and room mode alike.
 let TR=null,trSeen=false,trNoT=0;const trDone=new Set(),trDecl=new Set();
@@ -1957,7 +1968,7 @@ function tradeTick(){
   trSeen=true;
   if(TR.done===TR.id){if(th.dn===TR.id||performance.now()-TR.doneAt>6000){trDone.add(TR.id);TR=null;$('trademod').classList.remove('open')}return}
   const H=trHash(TR.give,th.g);if(TR.ok&&TR.ok!==H){TR.ok='';toast('Предложение изменилось, подтверди ещё раз')}
-  if(TR.ok===H&&(th.ok===H||th.dn===TR.id)){if(tradeExec(th.g)){TR.done=TR.id;TR.doneAt=performance.now();renderTrade()}return}
+  if(TR.ok===H&&(th.ok===H||th.dn===TR.id)){if(tradeExec(th.g)){TR.done=TR.id;acAdd('trade',1);TR.doneAt=performance.now();renderTrade()}return}
   const sig=JSON.stringify([th.g,th.ok,TR.ok]);if($('trademod').classList.contains('open')&&sig!==trSig)renderTradeSide()}
 let trSig='';
 function renderTradeSide(){if(!TR)return;const o=others.get(TR.to);const th=o&&o.raw&&o.raw.tr&&o.raw.tr.to===net.myId?o.raw.tr:null;trSig=JSON.stringify([th&&th.g,th&&th.ok,TR.ok]);
@@ -2020,7 +2031,7 @@ function wind1(t,x,z){if(!t||t.ph==='form'&&t.t<8)return{w:0,d:t?Math.hypot(x-t.
 let windSrc=null;
 function windAt(x,z){let b=wind1(W.tor,x,z);for(const e of W.xt){const o=wind1(e,x,z);if(o.w>b.w||!b.t)b=o}windSrc=b.t||null;return b}
 let scanToast=0,silentAcc=0;
-function addSilent(n,tag){S.coins+=n;silentAcc+=n;if(n>0)dqProg('',n,tag)}
+function addSilent(n,tag){S.coins+=n;silentAcc+=n;if(n>0){dqProg('',n,tag);acAdd('earn',n);if(tag==='radar'||tag==='live')acAdd(tag,n)}}
 setInterval(()=>{if(silentAcc>0){save();silentAcc=0}},3000);
 function useItem(id){const it=ITEMS.find(q=>q.id===id);if(!(S.items[id]>0)){toast('Нет: '+it.n+'. Купи в гараже (G) → Предметы');return}
   if(id==='med'){if(!me.foot){toast('Аптечка лечит тебя, когда ты пешком');return}if(me.fhp>=PUP().hp){toast('Ты и так здоров');return}me.fhp=Math.min(PUP().hp,me.fhp+60)}
@@ -2053,6 +2064,7 @@ function playerStep(dt){
     const drift=hand&&Math.abs(me.sp)>9;me.h+=me.steer*dt*Math.min(2.2,Math.abs(me.sp)/5)*Math.sign(me.sp||1)*(1/(1+Math.abs(me.sp)/40))*(drift?1.9:1);
     if(me.vh==null)me.vh=me.h;let dh=me.h-me.vh;dh=Math.atan2(Math.sin(dh),Math.cos(dh));const grip=(drift?1.1:road?9:((CARDEF[st.body]||{}).off?6:3.5))*(1-cc.ps*.005);me.vh+=dh*Math.min(1,dt*grip);me.slip=dh;
     me.x+=Math.sin(me.vh)*me.sp*dt;me.z+=Math.cos(me.vh)*me.sp*dt;
+    if(Math.abs(me.sp)>1&&!me.fly)acAdd('km',Math.abs(me.sp)*dt/1000);
     if(cc.pw>40&&Math.abs(me.sp)>4)me.h+=Math.sin(time*8.3)*(cc.pw-40)/60*.35*dt*Math.min(1,Math.abs(me.sp)/15);
     // v9: fuel use and dirt
     if(drive&&!me.fly&&!me.god){const f0=cc.f;cc.f=Math.max(0,cc.f-dt*(.025+.15*Math.abs(thr)*Math.min(1,Math.abs(me.sp)/25))*(st.hp>=300?1.2:1)*(1+cc.pe/200));if(f0>20&&cc.f<=20)toast('Бензина 20%. Заправься на АЗС ⛽ (на карте)','bad');if(f0>5&&cc.f<=5)toast('Бензин почти кончился!','bad')}
@@ -2391,7 +2403,8 @@ function makeGas(gs){const g=new THREE.Group();const pad=box(24,.06,18,lam('#8a8
   g.add(cyl(.18,.22,8,dk,-10.5,4,7.2));const sg=nameTag('⛽ АЗС','#ffd166');sg.position.set(-10.5,9,7.2);sg.scale.set(7,1.9,1);sg.material.depthTest=true;g.add(sg);
   const wt=nameTag('Мойка','#7fc8ff');wt.position.set(10,4.6,3.8);wt.scale.set(4,1.1,1);wt.material.depthTest=true;g.add(wt);
   g.position.set(gs.x,0,gs.z);g.rotation.y=gs.rot;return g}
-for(const gs of GAS)scene.add(makeGas(gs));
+const gasMeshes=GAS.map(gs=>{const m=makeGas(gs);scene.add(m);return m});let gasVisT=0;
+function gasVis(dt){gasVisT-=dt;if(gasVisT>0)return;gasVisT=.5;const cp=cam.position;gasMeshes.forEach(m=>{m.visible=Math.hypot(cp.x-m.position.x,cp.z-m.position.z)<750})}
 for(const P of PLACES){const t=nameTag(P.n,P.city?'#ffe082':'#c8e6c9');t.position.set(P.x,P.city?120:55,P.z);t.scale.set(P.city?110:60,P.city?27:15,1);t.material.depthTest=false;t.material.fog=false;scene.add(t)}
 {const st=nameTag('Штат Валери','#ffffff');st.position.set(0,260,0);st.scale.set(240,60,1);st.material.fog=false;scene.add(st)}
 const svcDoor=v=>({x:v.x,z:v.z+v.d/2+3});
@@ -2718,7 +2731,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(net.mode!=
 $('mDon').onclick=()=>openModal('donate');
 let codeKey='';
 function startGame(msg){
-  initAudio();musInit();setTheme('game');showcaseOff();mobSig='';document.body.classList.add('playing');$('menu').style.display='none';started=true;setTimeout(()=>{try{dqChip()}catch(e){}},50);['top','mapwrap','chat','bottom'].forEach(i=>$(i).classList.remove('hide'));
+  initAudio();musInit();setTheme('game');showcaseOff();mobSig='';document.body.classList.add('playing');$('menu').style.display='none';started=true;setTimeout(()=>{try{dqChip()}catch(e){}},50);if(isWeekend())setTimeout(()=>toast('🌪 Штормовые выходные: все награды +25%!','money'),6000);['top','mapwrap','chat','bottom'].forEach(i=>$(i).classList.remove('hide'));
   if('ontouchstart' in window)$('touch').style.display='flex';refreshAdminBtn();spawnAtBase();syncBases();setTimeout(()=>{if(started&&!me.inside)enterGarage()},50);
   banner('День '+W.day.n,msg||'Открой прогноз (P), купи зонды в гараже (G)');sysChat('Esc — меню, Enter — чат, /help — команды');
 }
@@ -2993,8 +3006,8 @@ function insideCamera(dt){
 // ================== big radar / cinematic / fullscreen ==================
 let bigSpan=2400;
 function toggleTabList(){const el=$('tablist');const open=el.classList.contains('hide');el.classList.toggle('hide',!open);if(open)renderTabList()}
-function renderTabList(){const JN={civ:'Гражданский',meteo:'Метеоролог',resc:'Спасатель',chase:'Охотник',load:'Грузчик'};const rows=[[S.name||'Ты',S.color,S.job||'civ',' (ты)'+(isAdmin()?' · админ':'')]];for(const o of others.values())rows.push([o.n,o.c,o.jb||'civ',o.ad?' · админ':'']);
-  $('tablist').innerHTML='<h3>Игроки: '+rows.length+(net.code?' · код '+esc(net.code):'')+'</h3><div style="color:var(--dim);font-size:12px">версия '+GAME_V+(net.mode==='peer'?(net.isHost?' · ты хост сервера':' · пинг '+(net.lost?'нет связи':net.ping+' мс')):'')+'</div>'+rows.map(([n,c,j,x])=>`<div><i style="background:${safeCol(c)}"></i><b>${esc(n)}</b>${esc(x)}<span>${esc(JN[j]||'Гражданский')}</span></div>`).join('')+'<p style="color:#9aa;margin:8px 0 0">Tab — закрыть · M — радар</p>'}
+function renderTabList(){const JN={civ:'Гражданский',meteo:'Метеоролог',resc:'Спасатель',chase:'Охотник',load:'Грузчик'};const rows=[[S.name||'Ты',S.color,S.job||'civ',' (ты)'+(isAdmin()?' · админ':''),plLevel()]];for(const o of others.values())rows.push([o.n,o.c,o.jb||'civ',o.ad?' · админ':'',clamp(Math.floor(num(o.raw&&o.raw.pl,1)),1,999)]);rows.sort((a,b)=>b[4]-a[4]);
+  $('tablist').innerHTML='<h3>Игроки: '+rows.length+(net.code?' · код '+esc(net.code):'')+'</h3><div style="color:var(--dim);font-size:12px">версия '+GAME_V+(net.mode==='peer'?(net.isHost?' · ты хост сервера':' · пинг '+(net.lost?'нет связи':net.ping+' мс')):'')+'</div>'+rows.map(([n,c,j,x,l],i)=>`<div><i style="background:${safeCol(c)}"></i>${rows.length>1?(i+1)+'. ':''}<b>${esc(n)}</b> <small style="color:#ffd166">ур. ${l}</small>${esc(x)}<span>${esc(JN[j]||'Гражданский')}</span></div>`).join('')+'<p style="color:#9aa;margin:8px 0 0">Tab — закрыть · M — радар</p>'}
 function setRadSrc(v){radSrc=v;$('rsMy').classList.toggle('acc',v==='my');$('rsCity').classList.toggle('acc',v==='city')}
 $('rsMy').onclick=()=>setRadSrc('my');$('rsCity').onclick=()=>setRadSrc('city');
 function toggleBigRadar(force){const el=$('bigrad');const open=force===undefined?el.classList.contains('hide'):!!force;el.classList.toggle('hide',!open)}
@@ -3107,6 +3120,7 @@ function loop(now){
   }
   sun.position.set(px-200,320,pz+150);sun.target.position.set(px,0,pz);
   sky.position.copy(cam.position);overcast.position.x=cam.position.x;overcast.position.z=cam.position.z;cloudTex.offset.x+=dt*.002;
+  gasVis(dt);
   if(Q()>0){updateGrass(cam.position.x,cam.position.z);GRU.uT.value=time;const tg=W.tor&&W.tor.ph!=='form'?W.tor:null;if(tg)GRU.uTor.value.set(tg.x,tg.z,tg.r||30,.5+tg.ef*.14);else GRU.uTor.value.w=0;GRU.uBr.value.z=.1+(W.storm?.15:0)}
   const s=W.storm;const sd=s?Math.hypot(s.x-px,s.z-pz):5000;me.stormD=sd;const sgK=s?clamp((s.g==null?1:s.g)*1.1,0,1):0;let dark=clamp(1-(sd-300*sgK)/(600+1200*sgK),0,1)*sgK;if(W.wx&&W.wx.cl>=0)dark=Math.max(dark,W.wx.cl*.7);if(W.season==='spring'||W.season==='summer')dark*=.6;
   FOGC.setRGB(.42-.24*dark,.48-.26*dark,.46-.24*dark);scene.fog.color.copy(FOGC);
