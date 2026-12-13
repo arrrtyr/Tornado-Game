@@ -81,7 +81,7 @@ On every release:
 - **Vehicles:** `VEH`, with body shapes in `CARDEF`; the model is built by `makeCar`.
   - Interceptors: Седан (starter, **no deploy**, `nodep:1`), Бизон, Буревестник, Таран-2/3, Панцирь, and a custom car.
   - Radar vehicles: Доплер-фургон, Радар-грузовик X, Тягач RX.
-  - Upgrades live in `S.up`. Skins live in `SKINS_CAR`: gold, chrome, carbon, camo, neon, flame, zebra, storm, sunset, pixel.
+  - Upgrades live in `S.up`. Skins live in `SKINS_CAR`: gold, chrome, carbon, camo, neon, flame, zebra, storm, sunset, pixel, chaser, bolt, swirl, pearl.
 - **Deploy (E):**
   - `me.depT` rises from 0 to 1 over the vehicle's deploy time, and the anchor legs extend gradually.
   - Wind resistance: `res * (.5 + (anc - .5) * depT² * .85)` while deploying.
@@ -142,6 +142,7 @@ There are no unit tests. Use headless Chrome with Playwright.
 - v9.2: much more visible mud in `dirtify` (brown coat + clumps + splatter, dirt builds ~2× faster); map icons for gas+wash (⛽🧽) and cargo points (📦, labels on the big map); active cargo destination `cargoTarget()` shown as a yellow light column, a distance label, a dashed line on the map and the HUD hint `#cghint` with a direction arrow; tall «⛽ АЗС · 🧽 Мойка» sign over each station.
 - v9.3: rain (storm past cu within 1300 m, or hail event) slowly washes dirt; premium interior `PREMIUM_INT` (ram, ram3, shell, tiv, rtruck2): bucket seats + harness, roll cage, wide digital dash `dashTex`, ambient LEDs in the stripe colour, carbon console, overhead switches, wheel spokes; windshield meshes in `userData.ws` are hidden in the cockpit view; dash planes now face the driver.
 - v9.4: cracked windshield overlay (`userData.crack`, shown when state `dm`≥1, i.e. HP < 40%); wet paint shine near the storm rain; per-car tyre material (`userData.tyre`) turns muddy with dirt.
+- v9.5: heavy damage look at HP < 20% (state `dm`=2): front bumper hangs (`userData.fbump`), left headlight broken (`lampMs[0]`, its glow and beam off), soot decals; mud now mostly on sides and bottom; 4 new skins chaser, bolt, swirl, pearl (also added to the `fixSave` skin list).
 
 ## Roadmap ideas
 
