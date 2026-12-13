@@ -216,7 +216,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.4</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.5</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -515,6 +515,23 @@ const towerTex=canvasTex(128,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h
 const towerIM=new THREE.InstancedMesh(hGeo,new THREE.MeshLambertMaterial({color:'#fff',map:towerTex}),NTW);
 const towerTopIM=new THREE.InstancedMesh(hGeo,new THREE.MeshLambertMaterial({color:'#5d6366'}),NTW);
 const chimIM=new THREE.InstancedMesh(chGeo,new THREE.MeshLambertMaterial({color:'#7d4a3a'}),NH);
+// v8.5 house details: unit-space geometry that shares each house's transform
+function mergeBoxes(list){const P=[],N=[];for(const [w,h,d,x,y,z] of list){const g=new THREE.BoxGeometry(w,h,d).toNonIndexed();g.translate(x,y,z);P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g}
+const HWIN=[[.281,.61],[.719,.61]];const HF=[];const HG=[];const HGL=[];
+for(const f of [0,1,2,3]){const put=(u,y,w,h,dep,arr)=>{const a=(u-.5);const o=.5+dep/2;if(f===0)arr.push([w,h,dep,a,y,o]);else if(f===1)arr.push([w,h,dep,-a,y,-o]);else if(f===2)arr.push([dep,h,w,o,y,-a]);else arr.push([dep,h,w,-o,y,a])};
+  for(const [u,y] of HWIN){put(u,y+.15,.29,.03,.025,HF);put(u,y-.15,.31,.035,.04,HF);put(u-.135,y,.025,.3,.025,HF);put(u+.135,y,.025,.3,.025,HF);put(u,y,.012,.28,.02,HF);put(u,y,.25,.26,.008,HG);put(u,y,.25,.26,.012,HGL)}
+  put(.5,.19,.03,.4,.025,HF);put(.36,.19,.025,.4,.025,HF);put(.64,.19,.025,.4,.025,HF);put(.5,.39,.3,.03,.025,HF)}
+const hFrameIM=new THREE.InstancedMesh(mergeBoxes(HF),new THREE.MeshLambertMaterial({color:'#f2efe8'}),NH);
+const hGlassIM=new THREE.InstancedMesh(mergeBoxes(HG),new THREE.MeshStandardMaterial({color:'#5d7a8c',roughness:.15,metalness:.6}),NH);
+const hGlowIM=new THREE.InstancedMesh(mergeBoxes(HGL),new THREE.MeshBasicMaterial({color:'#ffcf7a',transparent:true,opacity:0,depthWrite:false}),NH);
+const hPorchIM=new THREE.InstancedMesh(mergeBoxes([[.36,.05,.16,0,.025,.58],[.3,.04,.1,0,.07,.55],[.42,.03,.2,0,.44,.6],[.025,.42,.025,-.19,.22,.68],[.025,.42,.025,.19,.22,.68],[.9,.08,.02,0,.04,1.25],[.02,.1,.6,-.45,.05,.95],[.02,.1,.6,.45,.05,.95]]),new THREE.MeshLambertMaterial({color:'#e9e4d8'}),NH);
+let hdetAt=null;const HDN=260;
+function placeHouseDetails(cx,cz,force){if(!force&&hdetAt&&Math.hypot(cx-hdetAt[0],cz-hdetAt[1])<45)return;hdetAt=[cx,cz];
+  const L=[];for(const h of HOUSES){if(h.tall||h.svc||h.barn||h.dead||h.i<0)continue;const d=(h.x-cx)**2+(h.z-cz)**2;if(d<420*420)L.push([d,h])}L.sort((a,b)=>a[0]-b[0]);
+  const m=new THREE.Matrix4(),mp=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),s=new THREE.Vector3();let n=0,g=0;
+  for(const [,h] of L.slice(0,HDN)){e.set(0,h.rot||0,0);q.setFromEuler(e);m.compose(v.set(h.x,0,h.z),q,s.set(h.w,h.h,h.d));hFrameIM.setMatrixAt(n,m);hGlassIM.setMatrixAt(n,m);mp.compose(v.set(h.x,0,h.z),q,s.set(h.w,Math.min(h.h,6),h.d));hPorchIM.setMatrixAt(n,mp);if(H_LIT[h.i])hGlowIM.setMatrixAt(g++,m);n++}
+  hFrameIM.count=hGlassIM.count=hPorchIM.count=n;hGlowIM.count=g;[hFrameIM,hGlassIM,hGlowIM,hPorchIM].forEach(o=>o.instanceMatrix.needsUpdate=true)}
+const H_LIT=new Uint8Array(NH);for(let k=0;k<NH;k++)H_LIT[k]=Math.random()<.55?1:0;
 const treeIM=new THREE.InstancedMesh(tGeo,new THREE.MeshLambertMaterial({color:'#fff'}),NT);
 const trunkIM=new THREE.InstancedMesh(trunkGeo,new THREE.MeshLambertMaterial({color:'#4a3626'}),NT);
 const siloIM=new THREE.InstancedMesh(siloGeo,new THREE.MeshStandardMaterial({color:'#b9bec2',metalness:.6,roughness:.4}),NS);
@@ -535,12 +552,12 @@ const inLake=(x,z,m=0)=>LAKES.some(l=>Math.hypot(x-l.x,z-l.z)<l.r+m);
 const placeAt=(x,z)=>PLACES.find(p=>Math.hypot(p.x-x,p.z-z)<p.r);
 {
   const r=rng(1234),q=new THREE.Quaternion(),cc=new THREE.Color();
-  const wall=['#e8e1d2','#c9c2b0','#d8d0bd','#e5dfcf','#b9c3c8','#d9c9a8','#a7b8a1','#c4a484','#efe6d6','#b8c7d6'];
+  const wall=['#e8e1d2','#c9c2b0','#d8d0bd','#e5dfcf','#b9c3c8','#d9c9a8','#a7b8a1','#c4a484','#efe6d6','#b8c7d6','#f1dc9a','#9fc4de','#b9d9b4','#f0c4a4','#d6b4c8','#a85a43','#8fa7b8','#e9e4a8'];
   let i=0,ti=0;
   const clearOf=(x,z,rad)=>!SVC.some(v=>Math.abs(v.x-x)<v.w/2+rad&&Math.abs(v.z-z)<v.d/2+rad);
   const addHouse=(x,z,barn,rot,w,d,h)=>{if(i>=NH||onRoad(x,z)||nearBase(x,z)||inLake(x,z,15)||!clearOf(x,z,Math.max(w,d)*.6+4))return;HOUSES.push({x,z,w,d,h,rot,dead:false,i,barn});
     cc.set(barn?(r()<.5?'#9b3426':'#7a6f63'):wall[Math.floor(r()*wall.length)]);houseIM.setColorAt(i,cc);
-    cc.set(barn?'#4a4a4a':['#5d3a2e','#3e4448','#2f3d4a','#6b4f3a','#7a2e2a'][Math.floor(r()*5)]);roofIM.setColorAt(i,cc);i++};
+    cc.set(barn?'#4a4a4a':['#5d3a2e','#3e4448','#2f3d4a','#6b4f3a','#7a2e2a','#3f5a3a','#6a6f75','#283038'][Math.floor(r()*8)]);roofIM.setColorAt(i,cc);i++};
   const addTower=(x,z,w,d,h)=>{if(ti>=NTW||onRoad(x,z)||onRoad(x+w/2,z)||onRoad(x-w/2,z)||onRoad(x,z+d/2)||onRoad(x,z-d/2)||!clearOf(x,z,Math.max(w,d)*.6+3))return;HOUSES.push({x,z,w,d,h,rot:0,dead:false,i:-1,ti,tall:true});cc.setHSL(.55+r()*.1,.08+r()*.1,.55+r()*.25);towerIM.setColorAt(ti,cc);ti++};
   for(const v of SVC)HOUSES.push({x:v.x,z:v.z,w:v.w,d:v.d,h:v.h,rot:0,dead:false,i:-1,svc:v.id});
   HOUSES.idxFix=1;
@@ -563,6 +580,7 @@ const placeAt=(x,z)=>PLACES.find(p=>Math.hypot(p.x-x,p.z-z)<p.r);
   POLES.forEach((p,j)=>{const v=p[2]?new THREE.Vector3(p[1],0,p[0]):new THREE.Vector3(p[0],0,p[1]);q.setFromEuler(new THREE.Euler(0,p[2]?0:Math.PI/2,0));m.compose(v,q,nearBase(v.x,v.z)||Math.hypot(v.x,v.z)<420?new THREE.Vector3(.001,.001,.001):new THREE.Vector3(1,1,1));poleIM.setMatrixAt(j,m);crossIM.setMatrixAt(j,m)});
   HOUSES.forEach((h,k)=>h.idx=k);houseIM.count=roofIM.count=chimIM.count=i;towerIM.count=towerTopIM.count=ti;siloIM.count=siloTopIM.count=SILOS.length;
   [houseIM,roofIM,chimIM,towerIM,towerTopIM,treeIM,trunkIM,poleIM,crossIM,siloIM,siloTopIM].forEach(o=>{o.castShadow=true;o.receiveShadow=true;scene.add(o)});
+  hFrameIM.count=hGlassIM.count=hGlowIM.count=hPorchIM.count=0;[hFrameIM,hGlassIM,hGlowIM,hPorchIM].forEach(o=>scene.add(o));hPorchIM.receiveShadow=true;
 }
 {const wm=new THREE.MeshStandardMaterial({color:'#1c5874',metalness:.05,roughness:.3,envMapIntensity:.35,transparent:true,opacity:.95,envMap:typeof ENV!=='undefined'?ENV:null});const sand=new THREE.MeshLambertMaterial({color:'#b8a77a'});
   for(const l of LAKES){const w=new THREE.Mesh(new THREE.CircleGeometry(l.r,56),wm);w.rotation.x=-Math.PI/2;w.position.set(l.x,.09,l.z);w.receiveShadow=true;scene.add(w);const sh=new THREE.Mesh(new THREE.RingGeometry(l.r-1,l.r+9,56),sand);sh.rotation.x=-Math.PI/2;sh.position.set(l.x,.07,l.z);scene.add(sh);
@@ -587,7 +605,7 @@ function placeWorld(){
   TREES.forEach((t,k)=>{if(t.dead){m.compose(v.set(t.x,.3,t.z),q,s.set(.01,.01,.01));treeIM.setMatrixAt(k,m);e.set(Math.PI/2,0,0);q.setFromEuler(e);m.compose(v.set(t.x,.3,t.z),q,s.set(1.5,t.h+t.s*.5,1.5));trunkIM.setMatrixAt(k,m);q.identity()}
     else{m.compose(v.set(t.x,t.h*.9+t.s*.9,t.z),q,s.set(t.s,t.s*1.3,t.s));treeIM.setMatrixAt(k,m);m.compose(v.set(t.x,0,t.z),q,s.set(1.5,t.h+t.s*.5,1.5));trunkIM.setMatrixAt(k,m)}});
   SILOS.forEach(o=>{const hh=o.dead?.6:o.h;m.compose(v.set(o.x,0,o.z),q,s.set(o.r,hh,o.r));siloIM.setMatrixAt(o.i,m);m.compose(v.set(o.x,hh,o.z),q,o.dead?s.set(.01,.01,.01):s.set(o.r,o.r*.6,o.r));siloTopIM.setMatrixAt(o.i,m)});
-  [houseIM,roofIM,chimIM,towerIM,towerTopIM,treeIM,trunkIM,siloIM,siloTopIM].forEach(o=>o.instanceMatrix.needsUpdate=true);
+  [houseIM,roofIM,chimIM,towerIM,towerTopIM,treeIM,trunkIM,siloIM,siloTopIM].forEach(o=>o.instanceMatrix.needsUpdate=true);hdetAt=null;
 }
 placeWorld();
 // slow rebuild: ruins stay ~40 s, then walls rise piece by piece, roof last (~75 s)
@@ -1498,7 +1516,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.4';
+const GAME_V='8.5';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -2761,7 +2779,7 @@ function loop(now){
   stageEvents();
   if(started)playerStep(dt);
   photoCD=Math.max(0,photoCD-dt);
-  puffStep(dt);
+  puffStep(dt);placeHouseDetails(me.foot?me.fx:me.x,me.foot?me.fz:me.z,!hdetAt);
   updateCarVis(me.car,{x:me.x,y:me.y,z:me.z,h:me.h,sp:me.sp,steer:me.steer,dep:me.dep?me.depT:0,drv:!me.foot&&!me.inside,ro:me.radOn!==false,lights:me.lights,brake:me.brake,pitch:me.pitch,roll:me.roll},dt);
   if(me.y>.5&&!me.fly){me.car.rotation.z=Math.sin(time*5)*.6;me.car.rotation.x=Math.cos(time*4)*.4}else{me.car.rotation.z=0;me.car.rotation.x=0}
   if(me.wrecked>0&&!me.foot)me.car.rotation.z=Math.PI;
@@ -2791,7 +2809,7 @@ function loop(now){
   const s=W.storm;const sd=s?Math.hypot(s.x-px,s.z-pz):5000;me.stormD=sd;const sgK=s?clamp((s.g==null?1:s.g)*1.1,0,1):0;let dark=clamp(1-(sd-300*sgK)/(600+1200*sgK),0,1)*sgK;if(W.wx&&W.wx.cl>=0)dark=Math.max(dark,W.wx.cl*.7);if(W.season==='spring'||W.season==='summer')dark*=.6;
   FOGC.setRGB(.42-.24*dark,.48-.26*dark,.46-.24*dark);scene.fog.color.copy(FOGC);
   skyU.top.value.setRGB(.25-.15*dark,.31-.18*dark,.33-.18*dark);skyU.mid.value.setRGB(.54-.3*dark,.59-.32*dark,.56-.3*dark);skyU.bot.value.setRGB(.66-.3*dark,.6-.3*dark,.48-.26*dark);
-  const hr=W.clock/60,dayK=clamp(.12+Math.sin((hr-5.5)/13*Math.PI)*1.3,.12,1);
+  const hr=W.clock/60,dayK=clamp(.12+Math.sin((hr-5.5)/13*Math.PI)*1.3,.12,1);hGlowIM.material.opacity=clamp((.75-dayK)*1.6,0,.95);hGlowIM.visible=hGlowIM.material.opacity>.02;
   FOGC.multiplyScalar(dayK);scene.fog.color.copy(FOGC);skyU.top.value.multiplyScalar(dayK);skyU.mid.value.multiplyScalar(dayK);skyU.bot.value.multiplyScalar(dayK*(hr>17&&hr<20.5?1.15:1));
   hemi.intensity=(.85-.5*dark)*dayK;sun.intensity=(1.1-.85*dark)*dayK;scene.fog.far=2600-1100*dark;scene.fog.near=150-90*dark;{const fk=fogNow();if(fk>0){scene.fog.far=Math.min(scene.fog.far,2600-2470*fk);scene.fog.near=Math.min(scene.fog.near,150*(1-fk));const fc=W.bz||W.season==='winter'?seFogW:seFogG;scene.fog.color.lerp(fc.clone().multiplyScalar(dayK),fk*.8)}if(W.season==='halloween'){scene.fog.color.lerp(seFogH,.5);skyU.top.value.lerp(seFogH,.35);skyU.mid.value.lerp(seFogH,.55);skyU.bot.value.lerp(seFogH2,.6)}if(W.season==='summer'){scene.fog.color.lerp(seFogS,.35);skyU.bot.value.lerp(seFogS,.3)}if((W.season==='spring'||W.season==='summer')&&!dark)sun.intensity*=1.3}overcast.material.color.setRGB(.6-.35*dark,.64-.36*dark,.63-.36*dark);
   flashT-=dt;if(flashT<=0)bolt.visible=false;
