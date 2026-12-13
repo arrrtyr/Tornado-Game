@@ -216,7 +216,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.0</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.1</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -895,6 +895,7 @@ function makeBase(color,name){
   g.add(box(3,2.4,2,std('#3d6b3a'),4,1.2,-16),box(1.2,3.2,1.2,std('#c84b2f'),8,1.6,-18));
   return g;
 }
+function nameTagPlain(text,color){const c=document.createElement('canvas');c.width=256;c.height=48;const g=c.getContext('2d');g.font='bold 26px Rubik,sans-serif';g.textAlign='center';g.fillStyle=color;g.fillText(text,128,32);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:true}));s.scale.set(2.6,.5,1);return s}
 function nameTag(text,color){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='bold 30px Rubik,sans-serif';g.textAlign='center';g.fillStyle='rgba(0,0,0,.55)';const w=Math.min(250,g.measureText(text).width+24);g.fillRect(128-w/2,8,w,46);g.fillStyle=color;g.fillText(text,128,42);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(10,2.5,1);return s}
 
 // thumbnails for the shop
@@ -1456,7 +1457,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.0';
+const GAME_V='8.1';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -2265,13 +2266,13 @@ function updatePerson(p,x,y,z,h,walk,wt,item){p.position.set(x,y,z);p.rotation.y
 function updateOthers(dt){
   for(const o of others.values()){
     const key=o.v+o.b+o.c+o.lk+o.ks;if(o.key!==key){if(o.mesh)scene.remove(o.mesh);const lv=livery(o.v,o.c);const v=VEH.find(q=>q.id===o.v);o.mesh=makeCar(o.b,o.v==='custom'?o.c:lv[0],o.c,v&&v.radar||null,o.ks);o.mesh.visible=true;scene.add(o.mesh);if(o.person)scene.remove(o.person);o.person=makePerson(o.c,o.lk);scene.add(o.person);o.key=key}
-    if(o.tagN!==o.n){if(o.tag)scene.remove(o.tag);o.tag=nameTag(o.n,o.c);scene.add(o.tag);o.tagN=o.n}
+    if(o.tagN!==o.n+o.c){if(o.tag)scene.remove(o.tag);o.tag=nameTagPlain(o.n,safeCol(o.c));scene.add(o.tag);o.tagN=o.n+o.c}
     const k=Math.min(1,dt*8);o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;o.y+=(o.ty-o.y)*k;let dh=o.th-o.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));o.h+=dh*k;o.steer=(o.steer||0)+((o.tst||0)-(o.steer||0))*k;
     o.mesh.visible=!(o.inside&&!o.fo);updateCarVis(o.mesh,{x:o.x,y:o.y,z:o.z,h:o.h,sp:o.sp,steer:o.steer,dep:o.dep,lights:o.L,brake:false},dt);
     o.person.visible=o.fo&&!o.inside;o.tag.visible=!o.inside;
     if(o.fo){o.fx+=(o.tfx-o.fx)*k;o.fz+=(o.tfz-o.fz)*k;let d2=o.tfh-o.fh;d2=Math.atan2(Math.sin(d2),Math.cos(d2));o.fh+=d2*k;o.walkT+=o.wk?dt*8:0;updatePerson(o.person,o.fx,o.tfy,o.fz,o.fh,o.wk,o.walkT,o.it);o.tag.position.set(o.fx,o.tfy+2.6,o.fz)}
     else o.tag.position.set(o.x,o.y+6,o.z);
-    {const dd=otherDist(o);const sc=clamp(dd*.035,1,60);o.tag.scale.set(10*sc,2.5*sc,1);o.tag.material.fog=false;const dk=dd>150?Math.round(dd/50):0;if(o.tagD!==dk){o.tagD=dk;const t=nameTag(o.n+(dk?' · '+fmtDist(dk*50):''),o.c);o.tag.material.map.dispose();o.tag.material.map=t.material.map;o.tag.material.needsUpdate=true}}
+    {const dd=otherDist(o);o.tag.visible=!o.inside&&dd<(me.foot&&o.fo?4.5:9);if(!o.fo)o.tag.position.y=o.y+3.2}
     while(o.pm.length>o.probes.length)scene.remove(o.pm.pop());
     o.probes.forEach((q,i)=>{if(!o.pm[i]){o.pm[i]=probeMesh(['lite','heavy','rocket'].includes(q[2])?q[2]:'lite',o.c);scene.add(o.pm[i])}o.pm[i].position.set(num(q[0]),0,num(q[1]))});
   }
@@ -2327,7 +2328,7 @@ function drawMap(canvas,span,src){const city=src==='city';
   if(seeT){const [x,y]=P(t.x,t.z);mg.fillStyle=EFC[t.ef||0];mg.beginPath();mg.arc(x,y,Math.max(7,t.r*sc),0,7);mg.fill();mg.strokeStyle='#fff';mg.lineWidth=2;mg.stroke();
     if(me.stats.radar==='rx'&&s){mg.setLineDash([8,8]);mg.strokeStyle='#ff9ae9';mg.beginPath();mg.moveTo(x,y);const [x2,y2]=P(t.x+s.vx*40,t.z+s.vz*40);mg.lineTo(x2,y2);mg.stroke();mg.setLineDash([])}}
   me.probes.forEach(p=>{const [x,y]=P(p.x,p.z);mg.fillStyle='#ffd166';mg.fillRect(x-4,y-4,8,8)});
-  for(const o of others.values()){let [x,y]=P(o.fo?o.fx:o.x,o.fo?o.fz:o.z);const out=x<10||y<10||x>Wd-10||y>Wd-10;x=clamp(x,10,Wd-10);y=clamp(y,10,Wd-10);mg.fillStyle='#b45cff';mg.strokeStyle='#ead6ff';mg.lineWidth=3;mg.beginPath();mg.arc(x,y,out?10:9,0,7);mg.fill();mg.stroke();
+  for(const o of others.values()){let [x,y]=P(o.fo?o.fx:o.x,o.fo?o.fz:o.z);const out=x<10||y<10||x>Wd-10||y>Wd-10;x=clamp(x,10,Wd-10);y=clamp(y,10,Wd-10);mg.fillStyle=safeCol(o.c);mg.beginPath();mg.arc(x,y,7,0,7);mg.fill();continue;
     {mg.font='bold '+Math.round(Math.max(16,Wd/42))+'px Rubik,sans-serif';const lb=o.n+(out?' '+fmtDist(otherDist(o)):'');const tw=mg.measureText(lb).width;mg.textAlign='center';const tx=clamp(x,tw/2+4,Wd-tw/2-4),ty=y<30?y+34:y-14;mg.lineWidth=4;mg.strokeStyle='rgba(0,0,0,.8)';mg.strokeText(lb,tx,ty);mg.fillStyle='#e2c8ff';mg.fillText(lb,tx,ty)}}
   if(me.foot){const [cx2,cy2]=P(me.x,me.z);mg.strokeStyle='#fff';mg.lineWidth=2;mg.strokeRect(cx2-5,cy2-5,10,10)}
   let [x,y]=P(me.foot?me.fx:me.x,me.foot?me.fz:me.z);x=clamp(x,10,Wd-10);y=clamp(y,10,Wd-10);mg.save();mg.translate(x,y);mg.rotate(Math.PI-(me.foot?me.fh:me.h));mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-12);mg.lineTo(8,9);mg.lineTo(-8,9);mg.fill();mg.restore();
