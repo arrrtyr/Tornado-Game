@@ -217,7 +217,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.7</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 8.8</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -275,7 +275,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
   <div class="chip" id="coins"><span class="lbl">Монеты</span> <b id="coinv">5 000</b></div>
   <div class="chip">День <b id="dayv">1</b> <b id="clockv" style="font-size:15px">6:00 AM</b> <span class="risk" id="riskv">—</span></div>
   <div class="chip" id="stagev">Прогноз</div>
-  <div class="chip" id="btnrow"><button id="bG">Гараж</button><button id="bP">Прогноз</button><button id="bM">Меню</button><button id="bA" class="hide">Админ</button><button id="bV" title="Голосовой чат (V)">🎤 Выкл</button><button id="bMus" title="Музыка (N)">🎵 Вкл</button></div>
+  <div class="chip" id="btnrow"><button id="bG">Гараж</button><button id="bP">Прогноз</button><button id="bQ">🎯 Задания</button><button id="bM">Меню</button><button id="bA" class="hide">Админ</button><button id="bV" title="Голосовой чат (V)">🎤 Выкл</button><button id="bMus" title="Музыка (N)">🎵 Вкл</button></div>
   <div class="chip" id="players" title="Игроки: нажми, чтобы телепортироваться к другу" style="cursor:pointer;pointer-events:auto"></div>
 </div>
 <div class="hud hide" id="mapwrap"><canvas id="map" width="400" height="400"></canvas><div id="maplbl">Радар: нет</div></div>
@@ -295,7 +295,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 <div id="bigrad" class="hide"><canvas id="bigmap" width="1000" height="1000"></canvas><div class="row"><button id="rsMy" class="acc">📡 Мой радар</button><button id="rsCity">🏙 Городской KQUI</button><span id="bigl" style="color:var(--dim)"></span><button data-z="1200">Близко</button><button data-z="2400">Средне</button><button data-z="6600">Вся карта</button><button class="acc" id="bigclose">Закрыть (M)</button></div></div>
 <div id="rotate"><div>📱↻<br>Поверни телефон горизонтально</div></div>
 <div id="mob"><div id="joyz"></div><div id="joy"><div id="knob"></div></div>
-<div id="mtop"><button data-k="Escape" aria-label="Меню" class="ess">☰</button><button data-k="KeyM" aria-label="Радар" class="ess">📡</button><button data-k="Enter" aria-label="Чат" class="ess">💬</button><button id="mMore" aria-label="Ещё кнопки" class="ess">⋯</button><button data-k="KeyT" aria-label="Телефон">📱</button><button id="mFS2" aria-label="Весь экран">⛶</button><button id="mPl" aria-label="Игроки">👥</button><button data-k="KeyV" aria-label="Голос" id="mV">🎤</button><button data-k="KeyN" aria-label="Музыка">🎵</button><button data-k="ControlLeft" aria-label="Режим камеры">🎥</button><button data-k="KeyG" aria-label="Гараж">🏠</button><button data-k="KeyP" aria-label="Прогноз">📋</button></div>
+<div id="mtop"><button data-k="Escape" aria-label="Меню" class="ess">☰</button><button data-k="KeyM" aria-label="Радар" class="ess">📡</button><button data-k="Enter" aria-label="Чат" class="ess">💬</button><button id="mMore" aria-label="Ещё кнопки" class="ess">⋯</button><button data-k="KeyT" aria-label="Телефон">📱</button><button id="mFS2" aria-label="Весь экран">⛶</button><button id="mPl" aria-label="Игроки">👥</button><button data-k="KeyV" aria-label="Голос" id="mV">🎤</button><button data-k="KeyN" aria-label="Музыка">🎵</button><button data-k="ControlLeft" aria-label="Режим камеры">🎥</button><button data-k="KeyG" aria-label="Гараж">🏠</button><button data-k="KeyP" aria-label="Прогноз">📋</button><button id="mQ" aria-label="Задания дня">🎯</button></div>
 <div id="mbtns"></div></div>
 <div id="touch"><div><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button></div><div><button data-k="KeyQ">Q</button><button data-k="KeyL">L</button><button data-k="KeyE">E</button><button data-k="KeyF">F</button><button data-k="KeyS">▼</button><button data-k="KeyW">▲</button></div></div>
 
@@ -341,6 +341,11 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
   <div id="srvbody"></div>
 </div></div>
 
+<div class="modal" id="dqmod"><div class="box">
+  <button class="x" data-close>Закрыть</button>
+  <h2>🎯 Задания дня</h2>
+  <div id="dqbody"></div>
+</div></div>
 <div class="modal" id="trademod"><div class="box">
   <button class="x" data-close>Закрыть</button>
   <h2>🤝 Обмен</h2>
@@ -1205,16 +1210,16 @@ const K=(...a)=>a.some(k=>keys[k]);
 if('ontouchstart' in window){document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('touchstart',e=>{e.preventDefault();keys[k]=true;if(k==='KeyQ')toggleFoot();if(k==='KeyE')toggleDeploy();if(k==='KeyF'){if(me.foot&&me.item===1)takePhoto();else if(!me.foot)dropProbe()}if(k==='KeyL')me.lights=!me.lights});b.addEventListener('touchend',e=>{e.preventDefault();keys[k]=false})})}
 $('chatin').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value.trim();if(v){if(v[0]==='/')command(v);else{net.chat(v);if(!isAdmin()&&HELPRX.test(v))sysChat('Админ получил твой запрос помощи')}}e.target.value='';e.target.blur();e.target.style.display='none'}});
-$('bG').onclick=()=>openModal('garage');$('bP').onclick=()=>openModal('forecast');$('bM').onclick=()=>openModal('pause');$('bA').onclick=()=>openModal('admin');
+$('bQ').onclick=()=>openModal('dqmod');$('bG').onclick=()=>openModal('garage');$('bP').onclick=()=>openModal('forecast');$('bM').onclick=()=>openModal('pause');$('bA').onclick=()=>openModal('admin');
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));
 document.querySelectorAll('#items button').forEach(b=>b.onclick=()=>setItem(+b.dataset.it));
-function openModal(id){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));$(id).classList.add('open');({charmod:renderChar,garage:renderGarage,forecast:renderFc,server:renderServer,admin:renderAdmin,pause:renderPause,donate:renderDonate,jobmod:renderJob,meteomod:renderMeteo,furnmod:renderFurn,trademod:renderTrade})[id]()}
+function openModal(id){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));$(id).classList.add('open');({charmod:renderChar,garage:renderGarage,forecast:renderFc,server:renderServer,admin:renderAdmin,pause:renderPause,donate:renderDonate,jobmod:renderJob,meteomod:renderMeteo,furnmod:renderFurn,trademod:renderTrade,dqmod:renderDQ})[id]()}
 function toggleMute(){S.mute=!S.mute;save();if(master)master.gain.value=S.mute?0:.6;toast(S.mute?'Звук выключен':'Звук включён');$('muteBtn').textContent='Звук: '+(S.mute?'выкл.':'вкл.')}
 
 // ================== UI helpers ==================
 function toast(t,cls=''){const d=document.createElement('div');d.className='toast '+cls;d.textContent=t;$('toasts').prepend(d);setTimeout(()=>d.remove(),3800);while($('toasts').children.length>(MOB?2:5))$('toasts').lastChild.remove()}
 let bannerT=0;function banner(h,p=''){$('banner').innerHTML='<h2></h2><p></p>';$('banner').firstChild.textContent=h;$('banner').lastChild.textContent=p;bannerT=4}
-function addCoins(n,why){if(n>0&&why&&why!=='админ'&&why!=='денежный дождь'&&why!=='осколок метеорита'){if(evOn('x2'))n*=2;else if(evOn('night')&&/фото|сним|съём/i.test(why))n*=2}S.coins+=n;save();if(why)toast('+'+fmt(n)+' · '+why,'money')}
+function addCoins(n,why){if(n>0&&why&&why!=='админ'&&why!=='денежный дождь'&&why!=='осколок метеорита'){if(evOn('x2'))n*=2;else if(evOn('night')&&/фото|сним|съём/i.test(why))n*=2}S.coins+=n;save();if(why)toast('+'+fmt(n)+' · '+why,'money');if(n>0&&why&&!/^(админ|подарок)/.test(why))dqProg(why,n)}
 function sysChat(t){const d=document.createElement('div');d.className='sys';d.textContent=t;$('log').append(d);trimLog(d)}
 function addChat(n,t,c){const d=document.createElement('div');const b=document.createElement('b');b.textContent=n+': ';b.style.color=safeCol(c);d.append(b,document.createTextNode(t));$('log').append(d);trimLog(d)}
 function trimLog(d){const mx=MOB?3:8;while($('log').children.length>mx)$('log').firstChild.remove();setTimeout(()=>d.remove(),MOB?12000:45000)}
@@ -1382,7 +1387,7 @@ function renderDonate(){
 function renderPause(){$('pauseInfo').textContent=net.mode==='solo'?'Одиночная игра':'Сервер '+net.code+' · игроков: '+(others.size+1);$('muteBtn').textContent='Звук: '+(S.mute?'выкл.':'вкл.');$('qual2').value=String(S.q)}
 document.querySelectorAll('#pause [data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p;
   if(p==='resume')$('pause').classList.remove('open');else if(p==='fs')toggleFS();else if(p==='music')toggleMusic();else if(p==='mute')toggleMute();else if(p==='exit')exitToMenu();else openModal(p)});
-$('qual2').onchange=e=>{S.q=+e.target.value;save();applyQuality();$('qual').value=String(S.q)};
+$('qual2').onchange=e=>{S.q=+e.target.value;S.qLock=1;save();applyQuality();$('qual').value=String(S.q)};
 
 // ================== forecast ==================
 function renderFc(){
@@ -1531,7 +1536,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='8.7';
+const GAME_V='8.8';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -1814,6 +1819,32 @@ function friendTp(o){if(!o)return false;if(o.inside){toast(o.n+' сейчас в
   if(me.inside)exitInside(true);me.inside=null;placing=null;
   const tx=clamp((o.fo?o.fx:o.x)+5,-HALF+5,HALF-5),tz=clamp((o.fo?o.fz:o.z)+5,-HALF+5,HALF-5);
   if(me.foot){me.fx=tx;me.fz=tz}else{me.x=tx;me.z=tz;me.sp=0;me.dep=false;me.y=0;me.vy=0}ftpAt=Date.now()+45000;toast('Ты рядом с '+o.n+'!');return true}
+// ================== daily tasks ==================
+const DQ_POOL=[
+ {id:'photo',n:'Сделай 5 фото торнадо',goal:5,r:3000,m:w=>/^Фото торнадо/.test(w)},
+ {id:'core',n:'Попади зондом в ядро торнадо',goal:1,r:5000,m:w=>/Зонд в ядре/.test(w)},
+ {id:'edge',n:'Поймай зондом край торнадо 2 раза',goal:2,r:3000,m:w=>/край торнадо/.test(w)},
+ {id:'data',n:'Забери данные зонда (пик от 60 км/ч) 2 раза',goal:2,r:4000,m:w=>/^Данные зонда/.test(w)},
+ {id:'int',n:'Сделай перехват торнадо',goal:1,r:8000,m:w=>/ПЕРЕХВАТ/.test(w)},
+ {id:'earn',n:'Заработай 20 000 монет',goal:20000,r:5000,earn:1},
+ {id:'radar',n:'Заработай 2 000 сканированием радаром',goal:2000,r:4000,tag:'radar',need:()=>VEH.some(v=>v.radar&&S.owned[v.id])},
+ {id:'video',n:'Заработай 1 500 съёмкой видео',goal:1500,r:3000,tag:'video'},
+ {id:'live',n:'Заработай 300 в прямом эфире',goal:300,r:3000,tag:'live'},
+ {id:'resc',n:'Спаси человека',goal:1,r:4000,m:w=>/спас/.test(w)},
+ {id:'job',n:'Выполни работу метеоролога или грузчика',goal:1,r:3000,m:w=>/^(метеоролог|грузчик)/.test(w)}];
+const dqDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function dqGet(){const day=dqDay();if(!S.dq||S.dq.d!==day){let h=0;const str=day+(S.name||'');for(let k=0;k<str.length;k++)h=(h*31+str.charCodeAt(k))|0;
+    const pool=DQ_POOL.filter(q=>!q.need||q.need());const L=[];let r=Math.abs(h)||1;while(L.length<3&&pool.length){r=(r*48271)%2147483647;L.push(pool.splice(r%pool.length,1)[0].id)}
+    S.dq={d:day,t:L.map(id=>[id,0,0])};save()}return S.dq}
+function dqProg(why,n,tag){if(!started)return;const dq=dqGet();let ch=false;
+  for(const t of dq.t){if(t[2])continue;const q=DQ_POOL.find(x=>x.id===t[0]);if(!q)continue;let add=0;
+    if(q.earn)add=n;else if(q.tag)add=tag===q.tag?n:0;else if(q.m&&why&&q.m(why))add=1;
+    if(add){t[1]=Math.min(q.goal,t[1]+add);ch=true;if(t[1]>=q.goal){t[2]=1;S.coins+=q.r;banner('🎯 Задание выполнено!',q.n+' · +'+fmt(q.r)+' монет');sysChat('Задание дня выполнено: '+q.n+' (+'+fmt(q.r)+')');
+      if(dq.t.every(x=>x[2])){S.coins+=10000;setTimeout(()=>banner('🏆 Все задания дня выполнены!','Бонус +10 000 монет. Новые задания завтра'),3500)}}}}
+  if(ch){save();if($('dqmod').classList.contains('open'))renderDQ();dqChip()}}
+function dqChip(){const dq=dqGet();const n=dq.t.filter(t=>t[2]).length;const b=$('bQ');if(b)b.textContent='🎯 Задания '+n+'/'+dq.t.length}
+function renderDQ(){const dq=dqGet();$('dqbody').innerHTML=`<p style="color:var(--dim)">Три задания на сегодня. За каждое монеты, за все три ещё +10 000. Завтра будут новые.</p><div>${dq.t.map(t=>{const q=DQ_POOL.find(x=>x.id===t[0]);if(!q)return'';const pc=Math.round(t[1]/q.goal*100);
+  return `<div style="display:flex;flex-direction:column;gap:6px;padding:10px 4px;border-bottom:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${t[2]?'✅':'⬜'} ${esc(q.n)}</b><span style="color:#ffd166">+${fmt(q.r)}</span></div><div style="height:8px;background:#0006;border-radius:4px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${t[2]?'#5cd67a':'#ff9a3c'}"></div></div><span style="color:var(--dim);font-size:12px">${q.goal>10?fmt(Math.floor(t[1]))+' / '+fmt(q.goal):Math.floor(t[1])+' / '+q.goal}</span></div>`}).join('')}</div>`}
 // ================== trading between players ==================
 // Trade state travels in each player's own state packet (field tr), so it works in PeerJS and room mode alike.
 let TR=null,trSeen=false,trNoT=0;const trDone=new Set(),trDecl=new Set();
@@ -1863,14 +1894,14 @@ function renderTradeSide(){if(!TR)return;const o=others.get(TR.to);const th=o&&o
 function renderTrade(){if(!TR){$('trbody').innerHTML='<p>Обмена нет. Открой список игроков и нажми «🤝 Обмен».</p>';return}
   const o=others.get(TR.to);const g=TR.give;const myV=Object.keys(S.owned).filter(v=>v!=='sedan'&&VEH.some(q=>q.id===v));
   $('trbody').innerHTML=`<p style="color:var(--dim)">Обмен с <b style="color:#fff">${esc(o?o.n:'игроком')}</b>. Когда оба нажмут «Подтвердить», вещи поменяются. Если предложение изменится, подтверждение сбросится.</p>
+  <div class="row" style="position:sticky;top:-2px;z-index:2;background:#14202af2;padding:6px 0;flex-wrap:wrap;align-items:center"><button id="trOk" class="acc">Подтвердить обмен</button><button class="red" id="trCancel">Отменить</button><span id="trStat" style="font-size:14px"></span></div>
   <div class="grid"><div class="card"><h3>Ты отдаёшь</h3>
    <div class="row">🪙 <input data-tg="c" type="number" min="0" max="${S.coins}" value="${g.c||''}" placeholder="Монеты (у тебя ${fmt(S.coins)})" style="flex:1"></div>
    ${myV.length?`<div class="row" style="flex-wrap:wrap">${myV.map(v=>`<button data-tg="v:${v}" class="${g.v.includes(v)?'acc':''}">🚗 ${esc(VEH.find(q=>q.id===v).name)}</button>`).join('')}</div>`:'<p style="color:var(--dim);font-size:13px">Машин для обмена нет (седан отдать нельзя)</p>'}
    ${PRB.filter(q=>S.probes[q.id]>0).map(q=>`<div class="row">📡 ${esc(q.name)} <input data-tg="p:${q.id}" type="number" min="0" max="${S.probes[q.id]}" value="${g.p[q.id]||''}" placeholder="из ${S.probes[q.id]}" style="width:90px"></div>`).join('')}
    ${ITEMS.filter(q=>S.items[q.id]>0).map(q=>`<div class="row">🎒 ${esc(q.n)} <input data-tg="i:${q.id}" type="number" min="0" max="${S.items[q.id]}" value="${g.i[q.id]||''}" placeholder="из ${S.items[q.id]}" style="width:90px"></div>`).join('')}
   </div><div class="card"><h3>Ты получаешь</h3><div id="trThem"></div></div></div>
-  <p id="trStat" style="font-size:15px;margin:10px 0"></p>
-  <div class="row"><button id="trOk" class="acc">Подтвердить обмен</button><button class="red" id="trCancel">Отменить обмен</button></div>`;
+`;
   const B=$('trbody');
   B.querySelectorAll('input[data-tg]').forEach(x=>x.oninput=()=>{const k=x.dataset.tg,mx=+x.max||0;const n=clamp(Math.floor(+x.value||0),0,mx);if(k==='c')g.c=n;else{const [t,id]=k.split(':');(t==='p'?g.p:g.i)[id]=n}TR.ok='';renderTradeSide()});
   B.querySelectorAll('button[data-tg]').forEach(x=>x.onclick=()=>{const v=x.dataset.tg.slice(2);g.v=g.v.includes(v)?g.v.filter(q=>q!==v):[...g.v,v];x.classList.toggle('acc',g.v.includes(v));TR.ok='';renderTradeSide()});
@@ -1913,7 +1944,7 @@ function wind1(t,x,z){if(!t||t.ph==='form'&&t.t<8)return{w:0,d:t?Math.hypot(x-t.
 let windSrc=null;
 function windAt(x,z){let b=wind1(W.tor,x,z);for(const e of W.xt){const o=wind1(e,x,z);if(o.w>b.w||!b.t)b=o}windSrc=b.t||null;return b}
 let scanToast=0,silentAcc=0;
-function addSilent(n){S.coins+=n;silentAcc+=n}
+function addSilent(n,tag){S.coins+=n;silentAcc+=n;if(n>0)dqProg('',n,tag)}
 setInterval(()=>{if(silentAcc>0){save();silentAcc=0}},3000);
 function useItem(id){const it=ITEMS.find(q=>q.id===id);if(!(S.items[id]>0)){toast('Нет: '+it.n+'. Купи в гараже (G) → Предметы');return}
   if(id==='med'){if(!me.foot){toast('Аптечка лечит тебя, когда ты пешком');return}if(me.fhp>=PUP().hp){toast('Ты и так здоров');return}me.fhp=Math.min(PUP().hp,me.fhp+60)}
@@ -1983,14 +2014,14 @@ function playerStep(dt){
   if(me.foot){
     if(me.fhp<=0){me.fhp=0;exitInside(true);me.wrecked=4;me.foot=false;returnProbes();if(me.rec)toggleRec();setItem(0);banner('Тебя унесло ветром!','Очнёшься на базе');return}
     // video earnings
-    if(me.rec&&t&&t.ph==='ground'){const v=tornadoInView();if(v){const e=(t.ef+1)*16*dt*(.4+v.sz*3);addSilent(e);recEarn+=e;if(recEarn>500){toast('Съёмка торнадо: +'+fmt(recEarn),'money');recEarn=0}}}
+    if(me.rec&&t&&t.ph==='ground'){const v=tornadoInView();if(v){const e=(t.ef+1)*16*dt*(.4+v.sz*3);addSilent(e,'video');recEarn+=e;if(recEarn>500){toast('Съёмка торнадо: +'+fmt(recEarn),'money');recEarn=0}}}
   }
   me.wind=me.foot?fw.w:cw.w;me.tdist=me.foot?fw.d:cw.d;
   if(me.hp<=0&&me.foot){const b=BASES[me.slot]||BASES[0];me.x=b.x+10;me.z=b.z+10;me.y=0;me.vy=0;me.push.x=me.push.z=0;me.dep=false;me.hp=st.hp;returnProbes();const cost=Math.min(S.coins,Math.round(300+VEH.find(v=>v.id===S.cur).price*.08));S.coins-=cost;save();banner('Твою машину унесло!','Эвакуатор отвёз её на базу (−'+fmt(cost)+'). Q далеко от машины — вызвать её к себе')}
   if(me.hp<=0){me.hp=0;me.wrecked=4;me.dep=false;returnProbes();banner('Машину унесло!','Через пару секунд эвакуатор привезёт тебя на базу');return}
   // ---------- radar scan (v7): any tornado in range, only when anchored ----------
   {const rad=myRadar();let tg=null,td=1e9;if(rad&&!me.foot){for(const e of [W.tor,...W.xt]){if(!e||e.ph==='form')continue;const d=Math.hypot(e.x-me.x,e.z-me.z);if(d<rad.range&&d<td){td=d;tg=e}}}
-   if(tg&&me.dep&&me.depT>=1){const ps=(40+(tg.ef||0)*16)*(.6+rad.rate*.4)*jobMul()*(evOn('x2')?2:1);addSilent(ps*dt);scanSum+=ps*dt;scanToast+=dt;if(scanToast>5){scanToast=0;toast('📡 Радар сканирует EF'+(tg.ef||0)+': +'+fmt(Math.round(ps))+'/с · за этот скан '+fmt(Math.round(scanSum)),'money')}}
+   if(tg&&me.dep&&me.depT>=1){const ps=(40+(tg.ef||0)*16)*(.6+rad.rate*.4)*jobMul()*(evOn('x2')?2:1);addSilent(ps*dt,'radar');scanSum+=ps*dt;scanToast+=dt;if(scanToast>5){scanToast=0;toast('📡 Радар сканирует EF'+(tg.ef||0)+': +'+fmt(Math.round(ps))+'/с · за этот скан '+fmt(Math.round(scanSum)),'money')}}
    else{if(tg&&!me.dep){scanHint+=dt;if(scanHint>6){scanHint=0;toast('Торнадо в зоне радара! Встань на якоря (E), чтобы сканировать')}}if(scanSum>300)floatMoney(Math.round(scanSum),'скан');scanSum=0}}
   // ---------- rewards ----------
   if(t&&t.ph==='ground'&&!me.foot){
@@ -2224,7 +2255,7 @@ function toggleLive(){if(me.live){me.live=false;toast('Эфир окончен')
   if(net.mode==='solo'){toast('Эфир видят игроки на сервере. Ты играешь один, но деньги за эфир идут')}me.live=true;liveEarn=0;toast('Ты в ЭФИРЕ! Игроки смотрят тебя в телефоне, приложение ШтормТуб');updVfl()}
 function updVfl(){const v=$('vfl');if(!v)return;v.className=me.rec||me.live?'rec':'';v.textContent=(me.drone?'ДРОН · ':'Камера · ')+(me.live?'● ЭФИР ':'')+(me.rec?'● ЗАПИСЬ ':'')+'клик — '+({photo:'фото',video:'запись',live:'эфир'}[S.camMode||'photo'])+' · F фото · R запись · L эфир'+(me.drone?' · 3 вернуть':'')}
 let scanSum=0,scanHint=0;let liveEarn=0,liveSec=0,liveTot=0;
-function liveStep(dt){if(!me.live)return;if(!canShoot()){me.live=false;updVfl();return}liveSec+=dt;while(liveSec>=1){liveSec-=1;const k=evOn('x2')?2:1;addSilent(k);liveTot+=k;if(liveTot>=30){floatMoney(liveTot,'эфир');liveTot=0}}const t=W.tor;if(t&&t.ph==='ground'){const v=tornadoInView();if(v){const viewers=[...others.values()].length;const e=(t.ef+1)*14*dt*(1+v.sz*3)*(1+viewers*.25);addSilent(e);liveEarn+=e;if(liveEarn>400){floatMoney(Math.round(liveEarn),'эфир');liveEarn=0}}}}
+function liveStep(dt){if(!me.live)return;if(!canShoot()){me.live=false;updVfl();return}liveSec+=dt;while(liveSec>=1){liveSec-=1;const k=evOn('x2')?2:1;addSilent(k,'live');liveTot+=k;if(liveTot>=30){floatMoney(liveTot,'эфир');liveTot=0}}const t=W.tor;if(t&&t.ph==='ground'){const v=tornadoInView();if(v){const viewers=[...others.values()].length;const e=(t.ef+1)*14*dt*(1+v.sz*3)*(1+viewers*.25);addSilent(e,'live');liveEarn+=e;if(liveEarn>400){floatMoney(Math.round(liveEarn),'эфир');liveEarn=0}}}}
 function floatMoney(n,label){const d=document.createElement('div');d.className='floatm';d.textContent='+'+fmt(n)+(label?' · '+label:'');document.body.append(d);setTimeout(()=>d.remove(),1800)}
 
 // ================== v6: Valery state — services, jobs, rescue, cargo, homes, NPCs ==================
@@ -2511,7 +2542,7 @@ function hud(dt){
 // ================== menu ==================
 let hailSaid=false,started=false,last=performance.now(),flashT=0;
 $('qual').value=String(S.q);
-$('qual').onchange=e=>{S.q=+e.target.value;save();applyQuality()};
+$('qual').onchange=e=>{S.q=+e.target.value;S.qLock=1;save();applyQuality()};
 function readProfile(){const c=$('col');if(c)S.color=c.value;if(ACC.cur&&ACC.users[ACC.cur])S.name=ACC.users[ACC.cur].n;save();buildMyCar()}
 let acctMode='',acctErr='';
 function needAcct(){if(ACC.cur)return false;acctErr='Сначала создай аккаунт или войди';renderAcct();return true}
@@ -2569,7 +2600,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(net.mode!=
 $('mDon').onclick=()=>openModal('donate');
 let codeKey='';
 function startGame(msg){
-  initAudio();musInit();setTheme('game');showcaseOff();mobSig='';document.body.classList.add('playing');$('menu').style.display='none';started=true;['top','mapwrap','chat','bottom'].forEach(i=>$(i).classList.remove('hide'));
+  initAudio();musInit();setTheme('game');showcaseOff();mobSig='';document.body.classList.add('playing');$('menu').style.display='none';started=true;setTimeout(()=>{try{dqChip()}catch(e){}},50);['top','mapwrap','chat','bottom'].forEach(i=>$(i).classList.remove('hide'));
   if('ontouchstart' in window)$('touch').style.display='flex';refreshAdminBtn();spawnAtBase();syncBases();setTimeout(()=>{if(started&&!me.inside)enterGarage()},50);
   banner('День '+W.day.n,msg||'Открой прогноз (P), купи зонды в гараже (G)');sysChat('Esc — меню, Enter — чат, /help — команды');
 }
@@ -2623,6 +2654,12 @@ const debrisM=std('#8a7a68',{roughness:.9}),debrisMs=[debrisM,std('#6b4f3a',{rou
 const splM=new THREE.MeshBasicMaterial({color:'#cfe6f2',transparent:true,opacity:.7});
 const PUFFG=new THREE.SphereGeometry(.22,6,4);const puffs=[];
 function puff(x,y,z,col,vx,vz,o0=.45){if(puffs.length>70)return;const m=new THREE.Mesh(PUFFG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o0,depthWrite:false}));m.position.set(x,y,z);scene.add(m);puffs.push({m,t:0,vx,vz,o0})}
+// auto quality: if the game runs slowly for a while, lower graphics (then, on low, render at a lower resolution)
+let aqT=0,aqF=0,aqLow=false,aqWarm=0;
+function autoQ(dt){if(document.hidden||!started)return;aqWarm+=dt;if(aqWarm<12)return;aqT+=dt;aqF++;if(aqT<8)return;const fps=aqF/aqT;aqT=0;aqF=0;
+  if(fps<22){if(S.q>0&&!S.qLock){S.q--;save();applyQuality();try{$('qual').value=$('qual2').value=String(S.q)}catch(e){}toast('Игра тормозит: графика понижена автоматически (меню → Графика)');aqWarm=0}
+    else if(!aqLow&&S.q===0){aqLow=true;R.setPixelRatio(.75);resize();toast('Игра тормозит: включено пониженное разрешение')}}
+  else if(aqLow&&fps>45){aqLow=false;applyQuality()}}
 function puffStep(dt){for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.t+=dt;p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;p.m.position.y+=dt*.7;const k=1+p.t*3;p.m.scale.set(k,k,k);p.m.material.opacity=p.o0*Math.max(0,1-p.t/1.2);if(p.t>1.2){scene.remove(p.m);p.m.material.dispose();puffs.splice(i,1)}}}
 function splash(x,z,col){if(flying.length>240)return;const m=new THREE.Mesh(new THREE.SphereGeometry(.25,6,4),col?new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6}):splM);m.position.set(x+(Math.random()-.5)*2,.3,z+(Math.random()-.5)*2);scene.add(m);flying.push({m,vx:(Math.random()-.5)*4,vy:3+Math.random()*3,vz:(Math.random()-.5)*4,t:.8})}
 const UBOX=new THREE.BoxGeometry(1,1,1);
@@ -2824,6 +2861,7 @@ function bindMobBtn(b){const k=b.dataset.k;
   const rel=e=>{if(HOLD.has(k)){keys[k]=false;b.classList.remove('on')}};b.addEventListener('pointerup',rel);b.addEventListener('pointercancel',rel);b.addEventListener('pointerleave',rel)}
 document.querySelectorAll('#mtop button[data-k]').forEach(bindMobBtn);
 $('mMore').addEventListener('pointerdown',e=>{e.preventDefault();vib(10);$('mtop').classList.toggle('more')});
+$('mQ').addEventListener('pointerdown',e=>{e.preventDefault();$('mtop').classList.remove('more');openModal('dqmod')});
 $('mPl').addEventListener('pointerdown',e=>{e.preventDefault();$('mtop').classList.remove('more');openModal('server')});
 $('players').onclick=()=>{if(started)openModal('server')};
 $('mFS2').addEventListener('pointerdown',e=>{e.preventDefault();$('mtop').classList.remove('more');toggleFS()});
@@ -2872,7 +2910,7 @@ function loop(now){
   stageEvents();
   if(started)playerStep(dt);
   photoCD=Math.max(0,photoCD-dt);
-  puffStep(dt);placeHouseDetails(me.foot?me.fx:me.x,me.foot?me.fz:me.z,!hdetAt);
+  puffStep(dt);autoQ(dt);placeHouseDetails(me.foot?me.fx:me.x,me.foot?me.fz:me.z,!hdetAt);
   updateCarVis(me.car,{x:me.x,y:me.y,z:me.z,h:me.h,sp:me.sp,steer:me.steer,dep:me.dep?me.depT:0,drv:!me.foot&&!me.inside,ro:me.radOn!==false,lights:me.lights,brake:me.brake,pitch:me.pitch,roll:me.roll},dt);
   if(me.y>.5&&!me.fly){me.car.rotation.z=Math.sin(time*5)*.6;me.car.rotation.x=Math.cos(time*4)*.4}else{me.car.rotation.z=0;me.car.rotation.x=0}
   if(me.wrecked>0&&!me.foot)me.car.rotation.z=Math.PI;
@@ -2927,7 +2965,7 @@ function loop(now){
   }catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
-if(params.has("debug"))window.__dbg={worldPacket,toggleDeploy,get seO(){return seOverlay},TREES,runEvent,PICK,SPIN,setRadSrc,camModeSet,cycleCamMode,toggleRadarOn,onRoad,get evs(){return W.evs},get flyingN(){return flying.length},get orbN(){return flying.filter(f=>f.orb).length},hostFlow,voice,interactTarget,interact,enterInside,exitInside,toggleVoice,get inRoom(){return inRoom},HOUSES,BASES,PUP,get ACC(){return ACC},keyDown,me,cam,S,buildMyCar,W,adm,switchCar,toggleFoot,setItem,takePhoto,gallery,thumb,others,net,get AC(){return AC},get Sv(){return S},pickEF,flying,TREES,get W2(){return W},exitGarage,command,SVC,PLACES,RESC,openJob,buyHome,toggleDrone,PEDS,CARS,lobbyList,get inRoomV(){return inRoom},interactTarget,placeKey,svcDoor,enterInside,cargoAct,issueWarn,takePhoto,tornadoInView};
+if(params.has("debug"))window.__dbg={dqProg,worldPacket,toggleDeploy,get seO(){return seOverlay},TREES,runEvent,PICK,SPIN,setRadSrc,camModeSet,cycleCamMode,toggleRadarOn,onRoad,get evs(){return W.evs},get flyingN(){return flying.length},get orbN(){return flying.filter(f=>f.orb).length},hostFlow,voice,interactTarget,interact,enterInside,exitInside,toggleVoice,get inRoom(){return inRoom},HOUSES,BASES,PUP,get ACC(){return ACC},keyDown,me,cam,S,buildMyCar,W,adm,switchCar,toggleFoot,setItem,takePhoto,gallery,thumb,others,net,get AC(){return AC},get Sv(){return S},pickEF,flying,TREES,get W2(){return W},exitGarage,command,SVC,PLACES,RESC,openJob,buyHome,toggleDrone,PEDS,CARS,lobbyList,get inRoomV(){return inRoom},interactTarget,placeKey,svcDoor,enterInside,cargoAct,issueWarn,takePhoto,tornadoInView};
 requestAnimationFrame(loop);
 let tickLast=performance.now();
 setInterval(()=>{const now=performance.now();const dt=Math.min(1,(now-tickLast)/1000);tickLast=now;try{if(net.isHost)hostStep(dt);if(net.mode!=='solo')net.step(dt)}catch(e){console.error(e)}},50);
