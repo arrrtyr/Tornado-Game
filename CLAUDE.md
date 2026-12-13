@@ -141,6 +141,7 @@ There are no unit tests. Use headless Chrome with Playwright.
 - v9.1: achievements `ACH` (save `S.ac` = {c: counters, g: earned tier keys}, `acAdd(key,n)`, shown under daily tasks), player level `plLevel()` from lifetime earnings (state field `pl`, Tab list sorted by level), weekend bonus +25% (`isWeekend()` in `addCoins`), gas stations hidden beyond 750 m (`gasVis`).
 - v9.2: much more visible mud in `dirtify` (brown coat + clumps + splatter, dirt builds ~2× faster); map icons for gas+wash (⛽🧽) and cargo points (📦, labels on the big map); active cargo destination `cargoTarget()` shown as a yellow light column, a distance label, a dashed line on the map and the HUD hint `#cghint` with a direction arrow; tall «⛽ АЗС · 🧽 Мойка» sign over each station.
 - v9.3: rain (storm past cu within 1300 m, or hail event) slowly washes dirt; premium interior `PREMIUM_INT` (ram, ram3, shell, tiv, rtruck2): bucket seats + harness, roll cage, wide digital dash `dashTex`, ambient LEDs in the stripe colour, carbon console, overhead switches, wheel spokes; windshield meshes in `userData.ws` are hidden in the cockpit view; dash planes now face the driver.
+- v9.4: cracked windshield overlay (`userData.crack`, shown when state `dm`≥1, i.e. HP < 40%); wet paint shine near the storm rain; per-car tyre material (`userData.tyre`) turns muddy with dirt.
 
 ## Roadmap ideas
 
