@@ -36,6 +36,7 @@ input,select{font:16px Rubik,sans-serif;color:var(--ink);background:#0b1312;bord
 #bottom{left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;justify-content:center;width:min(1080px,calc(100% - 20px))}
 .gauge{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:118px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .gauge small{display:block;color:var(--dim);font-size:12px}
+#cghint{left:50%;top:112px;transform:translateX(-50%);background:rgba(40,30,10,.78);border:1px solid #ffd166;color:#ffe9a8;border-radius:12px;padding:5px 12px;font-weight:700;font-size:14px;white-space:nowrap}body.mobile #cghint{top:48px;font-size:11px;padding:3px 8px}
 #carst{font-size:11px;color:var(--dim);white-space:nowrap;margin-top:2px}body.mobile #carst{font-size:9px}
 .gauge b{font-family:"Russo One";font-weight:400;font-size:26px}
 .bar{height:7px;border-radius:4px;background:#26302e;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:#7bd389;width:100%}
@@ -219,7 +220,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 
 <div id="menu">
   <div class="box" id="mMain">
-    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.1</div>
+    <h1>Охотники за <em>Торнадо 3D</em></h1><div id="gver" style="color:var(--dim);font-size:13px;margin-top:-6px">версия 9.2</div>
     <p style="color:var(--dim);margin:8px 0 14px">Охота за торнадо в 3D. Догоняй смерч на перехватчике, сканируй его радарной машиной, выходи пешком и снимай на камеру. Играй один или с друзьями по коду сервера (до 10 игроков, у каждого своя база).</p>
     <div id="acct" class="acct"></div>
     <button class="acc big" id="mPlay">Играть (случайный сервер)</button>
@@ -293,6 +294,7 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
   <div class="gauge" id="btns"><span id="depv" style="font-weight:800">Едем</span><div id="probesel"></div></div>
 </div>
 <div class="hud" id="interact"></div>
+<div class="hud" id="cghint" style="display:none"></div>
 <div id="tablist" class="hide"></div>
 <div id="bigrad" class="hide"><canvas id="bigmap" width="1000" height="1000"></canvas><div class="row"><button id="rsMy" class="acc">📡 Мой радар</button><button id="rsCity">🏙 Городской KQUI</button><span id="bigl" style="color:var(--dim)"></span><button data-z="1200">Близко</button><button data-z="2400">Средне</button><button data-z="6600">Вся карта</button><button class="acc" id="bigclose">Закрыть (M)</button></div></div>
 <div id="rotate"><div>📱↻<br>Поверни телефон горизонтально</div></div>
@@ -747,7 +749,10 @@ function dirtify(m){if(!m||!m.isMeshStandardMaterial)return;const u={value:0};m.
   sh.vertexShader='varying vec3 vDP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDP=position;');
   sh.fragmentShader=DIRT_FS+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
 {float sp=dh3(floor(vDP*70.));diffuseColor.rgb*=1.-step(.988,sp)*.2;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.57,.48),step(.996,dh3(floor(vDP*90.)+7.))*.35);diffuseColor.rgb*=.97+.06*dvn(vDP*1.7);
-float n=dvn(vDP*2.3)*.6+dvn(vDP*7.)*.4;float lo=clamp(1.3-vDP.y*.7,0.,1.);float a=clamp(uDirt*(.3+lo*1.15)+(n-.5)*.8*uDirt,0.,1.)*smoothstep(0.,.06,uDirt);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.15,.1)*(.7+n*.6),a*.93);}`)};m.customProgramCacheKey=()=>'dirt9'}
+float n=dvn(vDP*2.3)*.6+dvn(vDP*7.)*.4;float lo=clamp(1.5-vDP.y*.65,0.,1.);float a=clamp(uDirt*(.6+lo*1.5)+(n-.5)*1.1*uDirt,0.,1.)*smoothstep(0.,.05,uDirt);
+vec3 mud=vec3(.34,.25,.15)*(.75+n*.5);diffuseColor.rgb=mix(diffuseColor.rgb,mud,a);
+float cl=step(1.-uDirt*.55,dvn(vDP*11.+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.14,.08),cl*.85);
+float sp2=step(1.-uDirt*.12,dh3(floor(vDP*28.)+3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.17,.1),sp2);}`)};m.customProgramCacheKey=()=>'dirt9'}
 const SCRG=new THREE.PlaneGeometry(1,1),scrM=new THREE.MeshBasicMaterial({color:'#d4d8db',polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide}),scrM2=new THREE.MeshBasicMaterial({color:'#3a3530',polygonOffset:true,polygonOffsetFactor:-2,side:THREE.DoubleSide});
 function buildScratches(car,list){const u=car.userData;if(!u.scG){u.scG=new THREE.Group();u.body.add(u.scG)}while(u.scG.children.length)u.scG.remove(u.scG.children[0]);const D=u.D;if(!Array.isArray(list))return;
   list.slice(0,12).forEach(q=>{if(!Array.isArray(q))return;const s=num(q[0])<0?-1:1,z=clamp(num(q[1]),-.45,.45)*D.L,yf=clamp(num(q[2]),0,1),an=clamp(num(q[3]),-1,1),ln=clamp(num(q[4],.4),.1,.9);
@@ -1612,7 +1617,7 @@ function removeOther(id,msg){const o=others.get(id);if(!o)return;[o.mesh,o.tag,o
 function kickConn(id){const c=net.conns.get(id);if(c){try{c.send({t:'bye'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},400);net.conns.delete(id)}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.append(s)})}
 async function loadPeerJS(){if(window.Peer)return;try{await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js')}catch(e){await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js')}}
-const GAME_V='9.1';
+const GAME_V='9.2';
 function peerOpts(){const ps=params.get('ps');if(ps){const [host,port]=ps.split(':');return{host,port:+port||9000,path:'/',secure:false,debug:0}}return{debug:0}}
 const PFX='shtormrubezh-v2-';
 // v7: window.claude can appear a moment after the page starts, so wait for it instead of checking once
@@ -2068,7 +2073,7 @@ function playerStep(dt){
     if(cc.pw>40&&Math.abs(me.sp)>4)me.h+=Math.sin(time*8.3)*(cc.pw-40)/60*.35*dt*Math.min(1,Math.abs(me.sp)/15);
     // v9: fuel use and dirt
     if(drive&&!me.fly&&!me.god){const f0=cc.f;cc.f=Math.max(0,cc.f-dt*(.025+.15*Math.abs(thr)*Math.min(1,Math.abs(me.sp)/25))*(st.hp>=300?1.2:1)*(1+cc.pe/200));if(f0>20&&cc.f<=20)toast('Бензина 20%. Заправься на АЗС ⛽ (на карте)','bad');if(f0>5&&cc.f<=5)toast('Бензин почти кончился!','bad')}
-    if(wet)cc.d=Math.max(0,cc.d-dt*.1);else if(!road&&Math.abs(me.sp)>3&&me.y<.3)cc.d=Math.min(1,cc.d+dt*Math.min(1.3,Math.abs(me.sp)/28)*.0065*(me.stormD<2500?1.8:1));
+    if(wet)cc.d=Math.max(0,cc.d-dt*.1);else if(!road&&Math.abs(me.sp)>3&&me.y<.3)cc.d=Math.min(1,cc.d+dt*Math.min(1.3,Math.abs(me.sp)/28)*.011*(me.stormD<2500?1.8:1));
     if(me.car&&me.car.userData.exhaust&&thr>0&&Math.abs(me.sp)<16&&Math.random()<dt*12){const e=me.car.localToWorld(me.car.userData.exhaust.clone());puff(e.x,e.y,e.z,'#9a9a9a',-Math.sin(me.h)*1.5,-Math.cos(me.h)*1.5,.35)}
     {const hk=me.hp/me.stats.hp;if(me.car&&!me.wrecked&&hk<.4&&Math.random()<dt*(4+(.4-hk)*30)){const D=me.car.userData.D;const e=me.car.localToWorld(new THREE.Vector3(0,(D.yb||.5)+.9,D.L*.36));puff(e.x,e.y,e.z,hk<.2?'#2b2b2b':'#5a5a5a',(Math.random()-.5)*.6,(Math.random()-.5)*.6,hk<.2?.6:.45)}}
     if(drift&&Math.random()<dt*16){const bz=-(me.car?me.car.userData.D.L*.35:1.6);[-1,1].forEach(sd=>{const lx=sd*(me.car?me.car.userData.D.W/2:1);puff(me.x+Math.sin(me.h)*bz+Math.cos(me.h)*lx,.25,me.z+Math.cos(me.h)*bz-Math.sin(me.h)*lx,'#d8d8d8',0,0,.5)})}if(drift&&Math.abs(dh)>.25&&Math.random()<dt*10)splash(me.x,me.z,'#bdb5a6');
@@ -2401,9 +2406,17 @@ function makeGas(gs){const g=new THREE.Group();const pad=box(24,.06,18,lam('#8a8
   const bl=lam('#2e6fd8');g.add(box(.4,3.4,4.4,bl,8.4,1.7,1.5),box(.4,3.4,4.4,bl,11.6,1.7,1.5),box(3.6,.5,4.4,bl,10,3.6,1.5));
   for(const x of [8.85,11.15])g.add(cyl(.32,.32,2.6,lam('#7fc8ff',{roughness:1}),x,1.6,1.5));
   g.add(cyl(.18,.22,8,dk,-10.5,4,7.2));const sg=nameTag('⛽ АЗС','#ffd166');sg.position.set(-10.5,9,7.2);sg.scale.set(7,1.9,1);sg.material.depthTest=true;g.add(sg);
+  const hi=nameTag('⛽ АЗС · 🧽 Мойка','#ffd166');hi.position.set(0,24,0);hi.scale.set(16,4,1);g.add(hi);
   const wt=nameTag('Мойка','#7fc8ff');wt.position.set(10,4.6,3.8);wt.scale.set(4,1.1,1);wt.material.depthTest=true;g.add(wt);
   g.position.set(gs.x,0,gs.z);g.rotation.y=gs.rot;return g}
 const gasMeshes=GAS.map(gs=>{const m=makeGas(gs);scene.add(m);return m});let gasVisT=0;
+// v9.2: cargo destination marker (map + light column + distance label)
+function cargoTarget(){if(S.job!=='load'||me.inside)return null;const id=me.cargo==='grain'?'load':me.cargo==='food'?'shop':'farm';return SVC.find(v=>v.id===id)}
+const cgBeam=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,220,12,1,true),new THREE.MeshBasicMaterial({color:'#ffd166',transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide,fog:false}));cgBeam.visible=false;cgBeam.frustumCulled=false;scene.add(cgBeam);
+let cgTag=null,cgKey='';
+function cargoMark(){const v=cargoTarget();if(!v){cgBeam.visible=false;if(cgTag)cgTag.visible=false;$('cghint').style.display='none';return}const d=svcDoor(v);cgBeam.visible=true;cgBeam.position.set(d.x,110,d.z+4);
+  const px=me.foot?me.fx:me.x,pz=me.foot?me.fz:me.z;const dist=Math.hypot(px-d.x,pz-d.z);const txt=(me.cargo?'📦 Груз сюда':'📦 Взять груз')+' · '+(dist>1000?(dist/1000).toFixed(1)+' км':Math.round(dist/10)*10+' м');
+  if(txt!==cgKey){cgKey=txt;if(cgTag)scene.remove(cgTag);cgTag=nameTag(txt,'#ffd166');cgTag.material.fog=false;scene.add(cgTag)}cgTag.visible=true;const k=clamp(dist/22,6,70);cgTag.scale.set(k*4,k,1);cgTag.position.set(d.x,v.h+4+k*.25,d.z+4);{const el=$('cghint');const ang=Math.atan2(d.x-px,d.z-pz)-(me.foot?me.fh:me.h);const ar=['⬆','↖','⬅','↙','⬇','↘','➡','↗'][((Math.round(ang/(Math.PI/4))%8)+8)%8];const t2=(me.cargo?'📦 Вези груз: ':'📦 Забери груз: ')+v.n+' · '+txt.split(' · ')[1]+' '+ar;if(el.textContent!==t2)el.textContent=t2;el.style.display=''}}
 function gasVis(dt){gasVisT-=dt;if(gasVisT>0)return;gasVisT=.5;const cp=cam.position;gasMeshes.forEach(m=>{m.visible=Math.hypot(cp.x-m.position.x,cp.z-m.position.z)<750})}
 for(const P of PLACES){const t=nameTag(P.n,P.city?'#ffe082':'#c8e6c9');t.position.set(P.x,P.city?120:55,P.z);t.scale.set(P.city?110:60,P.city?27:15,1);t.material.depthTest=false;t.material.fog=false;scene.add(t)}
 {const st=nameTag('Штат Валери','#ffffff');st.position.set(0,260,0);st.scale.set(240,60,1);st.material.fog=false;scene.add(st)}
@@ -2620,7 +2633,12 @@ function drawMap(canvas,span,src){const city=src==='city';
   for(const l of LAKES){const [x,y]=P(l.x,l.z);mg.fillStyle='#2b5d78';mg.beginPath();mg.arc(x,y,l.r*sc,0,7);mg.fill()}
   for(const pl of PLACES){const [x,y]=P(pl.x,pl.z);mg.fillStyle='rgba(255,255,255,.07)';mg.beginPath();mg.arc(x,y,pl.r*sc,0,7);mg.fill();mg.fillStyle='rgba(230,240,235,.8)';mg.font='bold '+Math.round(Math.max(14,Wd/40))+'px Rubik';mg.textAlign='center';mg.fillText(pl.n,x,y)}
   for(const v of SVC){const [x,y]=P(v.x,v.z);mg.fillStyle=v.sign;mg.fillRect(x-5,y-5,10,10)}
-  for(const gs of GAS){const [x,y]=P(gs.x,gs.z);if(x<-10||y<-10||x>Wd+10||y>Wd+10)continue;const k=Math.max(6,Wd/90);mg.fillStyle='#ffd166';mg.beginPath();mg.arc(x,y,k,0,7);mg.fill();mg.fillStyle='#1a1a1a';mg.font='bold '+Math.round(k*1.3)+'px Rubik';mg.textAlign='center';mg.textBaseline='middle';mg.fillText('⛽',x,y+1);mg.textBaseline='alphabetic'}
+  for(const gs of GAS){const [x,y]=P(gs.x,gs.z);if(x<-20||y<-10||x>Wd+20||y>Wd+10)continue;const k=Math.max(7,Wd/80);mg.textAlign='center';mg.textBaseline='middle';
+    mg.fillStyle='#ffd166';mg.beginPath();mg.arc(x-k*.9,y,k,0,7);mg.fill();mg.fillStyle='#7fc8ff';mg.beginPath();mg.arc(x+k*.9,y,k,0,7);mg.fill();mg.font='bold '+Math.round(k*1.25)+'px Rubik';mg.fillStyle='#1a1a1a';mg.fillText('⛽',x-k*.9,y+1);mg.fillText('🧽',x+k*.9,y+1);
+    if(Wd>=900){mg.font='bold 13px Rubik';mg.fillStyle='#ffe9a8';mg.fillText('АЗС · мойка',x,y+k+10)}mg.textBaseline='alphabetic'}
+  for(const v of SVC){if(!['farm','load','shop'].includes(v.id))continue;const [x,y]=P(v.x,v.z);const k=Math.max(7,Wd/80);mg.textAlign='center';mg.textBaseline='middle';mg.fillStyle='#c8a46a';mg.beginPath();mg.arc(x,y,k,0,7);mg.fill();mg.font='bold '+Math.round(k*1.2)+'px Rubik';mg.fillText('📦',x,y+1);
+    if(Wd>=900){mg.font='bold 13px Rubik';mg.fillStyle='#f0d9a8';mg.fillText(v.id==='farm'?'Груз: ферма (зерно)':v.id==='load'?'Груз: склад':'Груз: магазин',x,y+k+10)}mg.textBaseline='alphabetic'}
+  {const ct=cargoTarget();if(ct){const [x,y]=P(ct.x,ct.z),[mx,my]=P(me.foot?me.fx:me.x,me.foot?me.fz:me.z);const pr=8+Math.sin(performance.now()/200)*3;mg.strokeStyle='#ffd166';mg.lineWidth=3;mg.setLineDash([8,6]);mg.beginPath();mg.moveTo(mx,my);mg.lineTo(clamp(x,4,Wd-4),clamp(y,4,Wd-4));mg.stroke();mg.setLineDash([]);mg.beginPath();mg.arc(clamp(x,10,Wd-10),clamp(y,10,Wd-10),Math.max(10,Wd/45)+pr,0,7);mg.stroke()}}
   for(const r of RESC){const [x,y]=P(r.x,r.z);mg.fillStyle='#3ddc55';mg.fillRect(x-7,y-2,14,4);mg.fillRect(x-2,y-7,4,14)}
   if(homeMark||S.homes){const k=S.homes&&Object.keys(S.homes)[0];const hh=k!=null?HOUSES[+k]:null;if(hh){const [x,y]=P(hh.x,hh.z);mg.fillStyle='#a5d6a7';mg.beginPath();mg.moveTo(x,y-9);mg.lineTo(x+8,y);mg.lineTo(x-8,y);mg.fill();mg.fillRect(x-6,y,12,7)}}
   for(const [k,b] of baseMeshes){const p=b.mesh.position;const [x,y]=P(p.x,p.z);mg.fillStyle='#ffffff';mg.fillRect(x-6,y-6,12,12)}
@@ -3120,7 +3138,7 @@ function loop(now){
   }
   sun.position.set(px-200,320,pz+150);sun.target.position.set(px,0,pz);
   sky.position.copy(cam.position);overcast.position.x=cam.position.x;overcast.position.z=cam.position.z;cloudTex.offset.x+=dt*.002;
-  gasVis(dt);
+  gasVis(dt);cargoMark();
   if(Q()>0){updateGrass(cam.position.x,cam.position.z);GRU.uT.value=time;const tg=W.tor&&W.tor.ph!=='form'?W.tor:null;if(tg)GRU.uTor.value.set(tg.x,tg.z,tg.r||30,.5+tg.ef*.14);else GRU.uTor.value.w=0;GRU.uBr.value.z=.1+(W.storm?.15:0)}
   const s=W.storm;const sd=s?Math.hypot(s.x-px,s.z-pz):5000;me.stormD=sd;const sgK=s?clamp((s.g==null?1:s.g)*1.1,0,1):0;let dark=clamp(1-(sd-300*sgK)/(600+1200*sgK),0,1)*sgK;if(W.wx&&W.wx.cl>=0)dark=Math.max(dark,W.wx.cl*.7);if(W.season==='spring'||W.season==='summer')dark*=.6;
   FOGC.setRGB(.42-.24*dark,.48-.26*dark,.46-.24*dark);scene.fog.color.copy(FOGC);
@@ -3150,7 +3168,7 @@ function loop(now){
   }catch(err){console.error(err)}
   requestAnimationFrame(loop);
 }
-if(params.has("debug"))window.__dbg={cnd,GAS,addScratch,openModal,get gtab(){return gtab},set gtab(v){gtab=v},dqProg,updateCarVis,makeCar,VEH,livery,CARDEF,worldPacket,toggleDeploy,get seO(){return seOverlay},TREES,runEvent,PICK,SPIN,setRadSrc,camModeSet,cycleCamMode,toggleRadarOn,onRoad,get evs(){return W.evs},get flyingN(){return flying.length},get orbN(){return flying.filter(f=>f.orb).length},hostFlow,voice,interactTarget,interact,enterInside,exitInside,toggleVoice,get inRoom(){return inRoom},HOUSES,BASES,PUP,get ACC(){return ACC},keyDown,me,cam,S,buildMyCar,W,adm,switchCar,toggleFoot,setItem,takePhoto,gallery,thumb,others,net,get AC(){return AC},get Sv(){return S},pickEF,flying,TREES,get W2(){return W},exitGarage,command,SVC,PLACES,RESC,openJob,buyHome,toggleDrone,PEDS,CARS,lobbyList,get inRoomV(){return inRoom},interactTarget,placeKey,svcDoor,enterInside,cargoAct,issueWarn,takePhoto,tornadoInView};
+if(params.has("debug"))window.__dbg={cargoTarget,get cgBeam(){return cgBeam},cnd,GAS,addScratch,openModal,get gtab(){return gtab},set gtab(v){gtab=v},dqProg,updateCarVis,makeCar,VEH,livery,CARDEF,worldPacket,toggleDeploy,get seO(){return seOverlay},TREES,runEvent,PICK,SPIN,setRadSrc,camModeSet,cycleCamMode,toggleRadarOn,onRoad,get evs(){return W.evs},get flyingN(){return flying.length},get orbN(){return flying.filter(f=>f.orb).length},hostFlow,voice,interactTarget,interact,enterInside,exitInside,toggleVoice,get inRoom(){return inRoom},HOUSES,BASES,PUP,get ACC(){return ACC},keyDown,me,cam,S,buildMyCar,W,adm,switchCar,toggleFoot,setItem,takePhoto,gallery,thumb,others,net,get AC(){return AC},get Sv(){return S},pickEF,flying,TREES,get W2(){return W},exitGarage,command,SVC,PLACES,RESC,openJob,buyHome,toggleDrone,PEDS,CARS,lobbyList,get inRoomV(){return inRoom},interactTarget,placeKey,svcDoor,enterInside,cargoAct,issueWarn,takePhoto,tornadoInView};
 requestAnimationFrame(loop);
 let tickLast=performance.now();
 setInterval(()=>{const now=performance.now();const dt=Math.min(1,(now-tickLast)/1000);tickLast=now;try{if(net.isHost)hostStep(dt);if(net.mode!=='solo')net.step(dt)}catch(e){console.error(e)}},50);
