@@ -372,7 +372,7 @@ body.mobile #phone{height:calc(100% - 20px);bottom:10px;right:10px}
 #showControls button:hover,#openShow:hover{background:#385149}
 #showControls #backShow{background:#ff791b;color:#151b1a;margin-right:auto;font-weight:800}
 #openShow{margin:8px 0 0}
-body #menu.showroom~#sclabel{display:block!important;max-width:90%;color:white}
+body #menu.showroom #sclabel{display:block!important;max-width:90%;color:white}
 
 .hide{display:none!important}
 .don{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
@@ -443,8 +443,8 @@ body.mobile #coins .lbl{font-size:0}body.mobile #coins .lbl::before{content:'�
 @keyframes twinkle{to{opacity:.53}}
 body #sclabel{bottom:16vh;right:4vw}
 body #sclabel small{color:#bceefb;letter-spacing:3px}
-body #menu.showroom~#sclabel{bottom:5vh}
-@media (min-width:820px){#menu:not(.showroom){justify-content:flex-start}#menu:not(.showroom) #mMain{width:min(46vw,510px)}body:not(.mobile) #sclabel{display:block}#menu:not(.showroom) #mMain{position:static;backdrop-filter:none}}
+body #menu.showroom #sclabel{bottom:5vh}
+@media (min-width:820px){#menu:not(.showroom){justify-content:flex-start}#menu:not(.showroom) #mMain{width:min(46vw,510px)}body:not(.mobile) #menu #sclabel{display:block}#menu:not(.showroom) #mMain{position:static;backdrop-filter:none}}
 @media(max-width:819px){#menu #openShow{position:static;width:100%;padding:9px 10px;margin:0}#menu:not(.showroom) .box{max-height:calc(100dvh - 28px)}#menu:not(.showroom) h1{font-size:clamp(32px,8vw,43px)}}
 @media(max-height:760px){#menu:not(.showroom) #mMain{padding:15px 19px}#menu:not(.showroom) h1{font-size:36px;margin:8px 0}#menu #shour{margin:4px 0 8px}#menu .acct{padding:9px}}
 @media(prefers-reduced-motion:reduce){.winter i,.winter .bulb{animation:none}.winter i{top:var(--staticY)}}
@@ -470,7 +470,7 @@ body #menu.showroom~#sclabel{bottom:5vh}
 #menu:not(.showroom) .box{max-height:calc(100dvh - 26px)}
 #menu #mMain .acct .err:empty{display:none}
 #menu:not(.showroom) #mMain{margin-block:auto}
-@media(min-width:820px) and (max-width:999px){body:not(.mobile) #menu:not(.showroom)~#sclabel{display:block!important;max-width:42vw}}
+@media(min-width:820px) and (max-width:999px){body:not(.mobile) #menu:not(.showroom) #sclabel{display:block!important;max-width:42vw}}
 body.playing #sclabel{display:none!important}
 </style>
 </head>
@@ -917,7 +917,7 @@ function makeUltraKit(){
  ultraUniforms.uLocalSky.value=rt.texture;
  let lastCapture=-10;
  function capture(){
-   if(time-lastCapture<.48)return;
+   if(document.hidden||time-lastCapture<1.1)return;
    lastCapture=time;
    const center=!started&&scCar?scCar.position:me.foot?cam.position:me.car.position;
    probe.position.copy(center);probe.position.y+=1.45;cloudSky.position.copy(probe.position);
@@ -3825,7 +3825,8 @@ function hud(dt){
   $('depv').textContent=me.wrecked>0?'Разбита':me.inside?'В здании':me.foot?(me.live?'В ЭФИРЕ':'Пешком'):me.dep?(me.depT<.6?'Опоры '+Math.round(me.depT/.6*100)+'%':me.depT<1?'Копья '+Math.round((me.depT-.6)/.4*100)+'%':'На якорях'):me.fly?'Полёт':me.lights?'Фары вкл.':'Едем';
   $('probesel').style.display=me.foot?'none':'';
   const pl=[[S.name||'Ты',S.color,' (ты)'+(isAdmin()?' · админ':'')]];for(const o of others.values())pl.push([o.n,o.c,(o.ad?' · админ':'')+(o.live?' · LIVE':'')+(o.vc?' 🎤':'')+(o.inside?' · в здании':'')]);
-  $('players').innerHTML=pl.map(([n,c,x])=>`<div><i style="background:${safeCol(c)}"></i>${esc(n)}${x}</div>`).join('');
+  const playersHtml=pl.map(([n,c,x])=>`<div><i style="background:${safeCol(c)}"></i>${esc(n)}${x}</div>`).join('');
+  if($('players').innerHTML!==playersHtml)$('players').innerHTML=playersHtml;
   if($('garage').classList.contains('open'))$('gcoins').textContent=fmt(S.coins);
   const d=new Date();$('phtime').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
   if($('phone').classList.contains('open')){if(phoneApp==='rad')drawMap(phoneRadar,3000);if(phoneApp==='tube'&&!watching){const k=[...others.values()].filter(o=>o.live).map(o=>o.id+o.n).join('|')+me.live;if(k!==tubeKey){tubeKey=k;renderPhone()}}}
@@ -4300,7 +4301,7 @@ function holidayDisplay(){
 }
 const menuTree=holidayDisplay();menuTree.scale.setScalar(.75);scene.add(menuTree);
 const showFleet=new Map();
-const scLabel=document.createElement('div');scLabel.id='sclabel';document.body.append(scLabel);
+const scLabel=document.createElement('div');scLabel.id='sclabel';$('menu').append(scLabel);
 function decorateMenu(){
  const host=$('winter'),random=rng(2027);
  const palette=['#ffe299','#89ffd6','#ff8d86','#b5dfff'];
@@ -4359,6 +4360,7 @@ function keepGarageView(x,y,z){
     garageWalls.visible=!blocked
   }
 }
+let lastMapDraw=-1,lastBigMapDraw=-1;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;
   try{
@@ -4420,7 +4422,7 @@ function loop(now){
   baseMeshes.forEach(b=>{const f=b.mesh.userData.flag;if(f)f.rotation.y=Math.sin(time*3)*.25});
   if(bannerT>0){bannerT-=dt;$('banner').style.opacity=Math.min(1,bannerT)}
   if(started){
-    drawMap($('map'),1800);
+    if(time-lastMapDraw>=.1){lastMapDraw=time;drawMap($('map'),1800)}
     const rad=myRadar(),target=me.scanTarget;
     const peak=me.probes.reduce((v,p)=>Math.max(v,p.mx||0),0);
     const status=rad?rad.name+' · '+rad.range+' м'+(target&&!me.foot?' · EF'+target.ef+' · '+Math.round(me.scanDist)+' м'+(me.dep?(me.depT>=1?' · сканирование':' · якоря '+Math.round(me.depT*100)+'%'):' · якоря [E]'):' · поиск'):hasRadarCar()?'Включить радар [Y]':'Радар в гараже [G]';
@@ -4433,7 +4435,7 @@ function loop(now){
   }
   for(const building of svcMeshes)building.userData.serviceTag.visible=building.position.distanceToSquared(cam.position)<250000;
   stepFlying(dt);evLocal(dt);spinProbes(dt);seasonLocal(dt);if(nrgT>0)nrgT-=dt;
-  if(started&&!$('bigrad').classList.contains('hide')){{const hr=!!myRadar();if(!hr&&radSrc==='my')setRadSrc('city');const bm=$('rsMy');if(bm.dataset.h!==String(hr)){bm.dataset.h=String(hr);bm.style.display=hr?'':'none'}}drawMap($('bigmap'),radSrc==='city'?Math.max(bigSpan,6600):bigSpan,radSrc);drawDbzLegend($('bigmap').getContext('2d'),$('bigmap').width);const rd=myRadar();$('bigl').textContent=radSrc==='city'?'Городской радар KQUI · видно все торнадо штата':rd?rd.name+' · радиус '+rd.range+' м':hasRadarCar()?'Радар выключен: включи клавишей Y':'Радара нет: видно только рядом. Нажми «Городской KQUI» или купи радарную машину'}
+  if(started&&!$('bigrad').classList.contains('hide')&&time-lastBigMapDraw>=.12){lastBigMapDraw=time;{const hr=!!myRadar();if(!hr&&radSrc==='my')setRadSrc('city');const bm=$('rsMy');if(bm.dataset.h!==String(hr)){bm.dataset.h=String(hr);bm.style.display=hr?'':'none'}}drawMap($('bigmap'),radSrc==='city'?Math.max(bigSpan,6600):bigSpan,radSrc);drawDbzLegend($('bigmap').getContext('2d'),$('bigmap').width);const rd=myRadar();$('bigl').textContent=radSrc==='city'?'Городской радар KQUI · видно все торнадо штата':rd?rd.name+' · радиус '+rd.range+' м':hasRadarCar()?'Радар выключен: включи клавишей Y':'Радара нет: видно только рядом. Нажми «Городской KQUI» или купи радарную машину'}
   if(me.inside&&inRoom){if(me.inside.garage)garageCamera(dt);else insideCamera(dt)}
   if(shake>0){shake=Math.max(0,shake-dt);cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake*.6}
   hud(dt);
@@ -4451,3 +4453,4 @@ setInterval(()=>{const now=performance.now();const dt=Math.min(1,(now-tickLast)/
 </script>
 </body>
 </html>
+
