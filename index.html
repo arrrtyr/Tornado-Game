@@ -764,6 +764,7 @@ const cam=new THREE.PerspectiveCamera(62,1,.1,9000);
 const hemi=new THREE.HemisphereLight('#cfdcd5','#4a4430',.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#ffe0bd',1.1);sun.position.set(-200,320,150);scene.add(sun,sun.target);
 sun.shadow.camera.left=-130;sun.shadow.camera.right=130;sun.shadow.camera.top=130;sun.shadow.camera.bottom=-130;sun.shadow.camera.near=10;sun.shadow.camera.far=900;sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;
+let ultraPerfScale=1;
 function applyQuality(){
   const ultra=Q()>=3;
   if(ultra&&!astro)astro=createAstro();
@@ -780,7 +781,7 @@ function applyQuality(){
   sun.shadow.normalBias=ultra?.025:.05;
   const span=ultra?88:130;Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});sun.shadow.camera.updateProjectionMatrix();
   $('qual').value=$('qual2').value=String(Q());
-  R.setPixelRatio(Q()===4?Math.min(2,Math.max(1.25,devicePixelRatio),Math.sqrt(4600000/(innerWidth*innerHeight))):ultra?Math.min(2.5,Math.max(1.35,devicePixelRatio)):Q()===2?Math.min(devicePixelRatio,2):Q()===1?Math.min(devicePixelRatio,1.5):1);
+  R.setPixelRatio(Q()===4?Math.min(2,Math.max(1.25,devicePixelRatio),Math.sqrt(4600000/(innerWidth*innerHeight)))*ultraPerfScale:ultra?Math.min(2.5,Math.max(1.35,devicePixelRatio)):Q()===2?Math.min(devicePixelRatio,2):Q()===1?Math.min(devicePixelRatio,1.5):1);
   R.shadowMap.enabled=Q()>0;sun.castShadow=Q()>0;const ms=ultra?Math.min(4096,R.capabilities.maxTextureSize):Q()===2?2048:1024;sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
   const maxAn=Math.max(1,R.capabilities.getMaxAnisotropy()),an=Q()>=2?maxAn:Q()===1?Math.min(4,maxAn):1,texKeys=['map','alphaMap','aoMap','lightMap','emissiveMap','bumpMap','normalMap','roughnessMap','metalnessMap'],texSeen=new Set();
   scene.traverse(o=>{if(o.userData.ultraDetail)o.visible=Q()===4;if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>{x.needsUpdate=true;texKeys.forEach(k=>{const t=x[k];if(t&&t.isTexture&&!texSeen.has(t)){texSeen.add(t);if(t.anisotropy!==an){t.anisotropy=an;t.needsUpdate=true}}})})}});
@@ -3956,7 +3957,12 @@ const PUFFG=new THREE.SphereGeometry(.22,6,4);const puffs=[];
 function puff(x,y,z,col,vx,vz,o0=.45){if(puffs.length>70)return;const m=new THREE.Mesh(PUFFG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:o0,depthWrite:false}));m.position.set(x,y,z);scene.add(m);puffs.push({m,t:0,vx,vz,o0})}
 // auto quality: if the game runs slowly for a while, lower graphics (then, on low, render at a lower resolution)
 let aqT=0,aqF=0,aqLow=false,aqWarm=0;
-function autoQ(dt){if(astroPreview||document.hidden||!started)return;aqWarm+=dt;if(aqWarm<12)return;aqT+=dt;aqF++;if(aqT<8)return;const fps=aqF/aqT;aqT=0;aqF=0;
+function autoQ(dt){if(document.hidden||!started)return;aqWarm+=dt;if(aqWarm<12)return;aqT+=dt;aqF++;if(aqT<8)return;const fps=aqF/aqT;aqT=0;aqF=0;
+  if(astroPreview){
+    if(Q()===4){const next=fps<28?Math.max(.7,ultraPerfScale-.12):fps>50?Math.min(1,ultraPerfScale+.08):ultraPerfScale;
+      if(next!==ultraPerfScale){ultraPerfScale=next;R.setPixelRatio(Math.min(2,Math.max(1.25,devicePixelRatio),Math.sqrt(4600000/(innerWidth*innerHeight)))*next);resize();if(next<1)toast('Оптимизация графики: масштаб '+Math.round(next*100)+'%')}}
+    return
+  }
   if(fps<22){if(S.q>0&&!S.qLock){S.q--;save();applyQuality();try{$('qual').value=$('qual2').value=String(Q())}catch(e){}toast('Игра тормозит: графика понижена автоматически (меню → Графика)');aqWarm=0}
     else if(!aqLow&&S.q===0){aqLow=true;R.setPixelRatio(.75);resize();toast('Игра тормозит: включено пониженное разрешение')}}
   else if(aqLow&&fps>45){aqLow=false;applyQuality()}}
