@@ -146,6 +146,7 @@ There are no unit tests. Use headless Chrome with Playwright.
 - v9.6: records and clans: personal records `S.rec` {pw probe peak wind, ph best photo reward, ic intercepted EF+1} via `setRec`, sent as state `rc`; clan tag `S.clan` (`/clan ТЕГ`, `cleanClan`, ≤4 letters/digits, state `cl`, shown before the nick in Tab and on 3D name tags); Tab list adds «🏅 Рекорды игроков» (best among players online) and «🛡 Кланы» (members + level sum); personal records shown in «🎯 Задания».
 - v9.7: clan bonus: +10% coins while a clanmate (same `cl`) is within 600 m (`clanNear()` in `addCoins`, suffix «клан +10%»); clan tag before nicks in chat (`clanOf`); Tab footer shows the bonus state.
 - v9.8: daily storm hour 20:00–21:00 local time (`isStormHour()`): rewards +50% in `addCoins` (suffix «штормовой час +50%»), banner at start, menu line `#shour`.
+- v9.9: smoother wheels with visible fixed brake hardware on every vehicle; clearer metallic paint and clearcoat; quality-aware texture detail and a dynamic sunlit sky.
 
 ## Roadmap ideas
 
